@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📚 Semester Assignment Tracker</title>
+  <style>
+    :root {
+      --stat459: #e91e8c;
+      --stat607: #2e7d32;
+      --stat638: #bf6000;
+      --stat656: #c62828;
+      --stat692: #4a148c;
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3250;
+      --text: #e8eaf6;
+      --subtext: #9098c0;
+      --week: #f59e0b;
+      --three: #f97316;
+      --one: #ef4444;
+      --today: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+
+    header span {
+      font-size: .85rem;
+      color: var(--subtext);
+    }
+
+    /* ── LAYOUT ── */
+    .app {
+      display: flex;
+      height: calc(100vh - 61px);
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .sidebar-section h3 {
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--subtext);
+      margin-bottom: 10px;
+    }
+
+    .class-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .15s;
+      font-size: .88rem;
+      user-select: none;
+    }
+
+    .class-badge:hover {
+      background: var(--surface2);
+    }
+
+    .class-badge.active {
+      background: var(--surface2);
+    }
+
+    .class-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .class-badge span {
+      flex: 1;
+    }
+
+    .class-count {
+      background: var(--surface2);
+      border-radius: 99px;
+      padding: 1px 8px;
+      font-size: .75rem;
+      color: var(--subtext);
+    }
+
+    .type-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .type-pill {
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: .78rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: transparent;
+      color: var(--text);
+      transition: all .15s;
+      user-select: none;
+    }
+
+    .type-pill:hover,
+    .type-pill.active {
+      background: #3b3f6e;
+      border-color: #5c63a8;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .8rem;
+      margin-bottom: 6px;
+      color: var(--subtext);
+    }
+
+    .legend-flag {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    /* ── MAIN ── */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      color: var(--text);
+      font-size: .9rem;
+    }
+
+    .toolbar input:focus {
+      outline: none;
+      border-color: #5c63a8;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: .85rem;
+      font-weight: 600;
+      transition: filter .15s;
+    }
+
+    .btn:hover {
+      filter: brightness(1.15);
+    }
+
+    .btn-primary {
+      background: #3f51b5;
+      color: #fff;
+    }
+
+    .btn-success {
+      background: #2e7d32;
+      color: #fff;
+    }
+
+    .btn-warn {
+      background: #f59e0b;
+      color: #000;
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      flex: 1;
+      min-width: 110px;
+      text-align: center;
+    }
+
+    .stat-card .num {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .stat-card .lbl {
+      font-size: .72rem;
+      color: var(--subtext);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+    }
+
+    /* ── ASSIGNMENT LIST ── */
+    .section-label {
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--subtext);
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+
+    .assignment-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 8px;
+      transition: all .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .assignment-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      border-radius: 10px 0 0 10px;
+    }
+
+    .assignment-card:hover {
+      border-color: #3f51b5;
+      transform: translateX(2px);
+    }
+
+    .assignment-card.completed {
+      opacity: .45;
+    }
+
+    .assignment-card.completed .asgn-title {
+      text-decoration: line-through;
+    }
+
+    .asgn-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all .15s;
+      background: transparent;
+    }
+
+    .asgn-check.checked {
+      background: #2e7d32;
+      border-color: #2e7d32;
+    }
+
+    .asgn-check.checked::after {
+      content: '✓';
+      color: #fff;
+      font-size: .75rem;
+    }
+
+    .asgn-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .asgn-title {
+      font-size: .95rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .asgn-meta {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .asgn-class {
+      font-size: .75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .asgn-type {
+      font-size: .73rem;
+      color: var(--subtext);
+    }
+
+    .asgn-date {
+      font-size: .78rem;
+      color: var(--subtext);
+    }
+
+    .asgn-flags {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .flag {
+      font-size: .7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .flag-week {
+      background: rgba(245, 158, 11, .18);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, .35);
+    }
+
+    .flag-three {
+      background: rgba(249, 115, 22, .18);
+      color: #f97316;
+      border: 1px solid rgba(249, 115, 22, .35);
+    }
+
+    .flag-one {
+      background: rgba(239, 68, 68, .18);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, .35);
+    }
+
+    .flag-today {
+      background: rgba(220, 38, 38, .35);
+      color: #fca5a5;
+      border: 1px solid rgba(220, 38, 38, .6);
+      animation: pulse 1.5s infinite;
+    }
+
+    .flag-done {
+      background: rgba(46, 125, 50, .18);
+      color: #81c784;
+      border: 1px solid rgba(46, 125, 50, .35);
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .6;
+      }
+    }
+
+    /* ── ADD MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .7);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal h2 {
+      font-size: 1.1rem;
+    }
+
+    .modal-close {
+      cursor: pointer;
+      font-size: 1.3rem;
+      color: var(--subtext);
+      float: right;
+      background: none;
+      border: none;
+      color: var(--subtext);
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-row label {
+      font-size: .8rem;
+      color: var(--subtext);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+    }
+
+    .form-row input,
+    .form-row select,
+    .form-row textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: .9rem;
+      width: 100%;
+    }
+
+    .form-row input:focus,
+    .form-row select:focus {
+      outline: none;
+      border-color: #5c63a8;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* ── UPLOAD PANEL ── */
+    .upload-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .upload-panel h3 {
+      font-size: .95rem;
+      margin-bottom: 14px;
+    }
+
+    .upload-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .upload-tab {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: .82rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      transition: all .15s;
+    }
+
+    .upload-tab.active {
+      background: #3f51b5;
+      border-color: #3f51b5;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 30px;
+      text-align: center;
+      color: var(--subtext);
+      font-size: .88rem;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+
+    .upload-zone:hover {
+      border-color: #5c63a8;
+      color: var(--text);
+    }
+
+    .upload-zone .icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .upload-note {
+      margin-top: 10px;
+      font-size: .75rem;
+      color: var(--subtext);
+      padding: 8px 12px;
+      background: var(--surface2);
+      border-radius: 8px;
+      border-left: 3px solid #3f51b5;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      text-align: center;
+      color: var(--subtext);
+      padding: 40px;
+      font-size: .9rem;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 99px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .app {
+        flex-direction: column;
+        height: auto;
+      }
+
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <h1>📚 Semester Tracker — Fall 2026</h1>
+    <span id="currentDateDisplay"></span>
+  </header>
+
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="sidebar-section">
+        <h3>Classes</h3>
+        <div class="class-badge active" data-class="all" onclick="filterClass(this,'all')">
+          <div class="class-dot" style="background:#666"></div>
+          <span>All Classes</span>
+          <span class="class-count" id="count-all">0</span>
+        </div>
+        <div class="class-badge" data-class="STAT459" onclick="filterClass(this,'STAT459')">
+          <div class="class-dot" style="background:var(--stat459)"></div>
+          <span>STAT 459 — Cat. Data</span>
+          <span class="class-count" id="count-STAT459">0</span>
+        </div>
+        <div class="class-badge" data-class="STAT607" onclick="filterClass(this,'STAT607')">
+          <div class="class-dot" style="background:var(--stat607)"></div>
+          <span>STAT 607 — Sampling</span>
+          <span class="class-count" id="count-STAT607">0</span>
+        </div>
+        <div class="class-badge" data-class="STAT638" onclick="filterClass(this,'STAT638')">
+          <div class="class-dot" style="background:var(--stat638)"></div>
+          <span>STAT 638 — Bayes</span>
+          <span class="class-count" id="count-STAT638">0</span>
+        </div>
+        <div class="class-badge" data-class="STAT656" onclick="filterClass(this,'STAT656')">
+          <div class="class-dot" style="background:var(--stat656)"></div>
+          <span>STAT 656 — Analytics</span>
+          <span class="class-count" id="count-STAT656">0</span>
+        </div>
+        <div class="class-badge" data-class="STAT692" onclick="filterClass(this,'STAT692')">
+          <div class="class-dot" style="background:var(--stat692)"></div>
+          <span>STAT 692 — Consulting</span>
+          <span class="class-count" id="count-STAT692">0</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>Assignment Type</h3>
+        <div class="type-filter">
+          <div class="type-pill active" data-type="all" onclick="filterType(this,'all')">All</div>
+          <div class="type-pill" data-type="Homework" onclick="filterType(this,'Homework')">Homework</div>
+          <div class="type-pill" data-type="Exam" onclick="filterType(this,'Exam')">Exam</div>
+          <div class="type-pill" data-type="Quiz" onclick="filterType(this,'Quiz')">Quiz</div>
+          <div class="type-pill" data-type="Discussion" onclick="filterType(this,'Discussion')">Discussion</div>
+          <div class="type-pill" data-type="Assignment" onclick="filterType(this,'Assignment')">Assignment</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>Due Soon Flags</h3>
+        <div class="legend-item">
+          <div class="legend-flag" style="background:#f59e0b"></div> Due within 7 days
+        </div>
+        <div class="legend-item">
+          <div class="legend-flag" style="background:#f97316"></div> Due within 3 days
+        </div>
+        <div class="legend-item">
+          <div class="legend-flag" style="background:#ef4444"></div> Due tomorrow
+        </div>
+        <div class="legend-item">
+          <div class="legend-flag" style="background:#dc2626"></div> Due TODAY
+        </div>
+        <div class="legend-item">
+          <div class="legend-flag" style="background:#2e7d32"></div> Completed
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>Show</h3>
+        <div class="type-filter">
+          <div class="type-pill active" data-show="all" onclick="filterShow(this,'all')">All</div>
+          <div class="type-pill" data-show="pending" onclick="filterShow(this,'pending')">Pending</div>
+          <div class="type-pill" data-show="completed" onclick="filterShow(this,'completed')">Completed</div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <!-- TOOLBAR -->
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="🔍  Search assignments..." oninput="renderList()" />
+        <button class="btn btn-primary" onclick="openModal()">＋ Add Assignment</button>
+        <button class="btn btn-warn" onclick="toggleUpload()">⬆ Import</button>
+      </div>
+
+      <!-- STATS BAR -->
+      <div class="stats-bar">
+        <div class="stat-card">
+          <div class="num" id="stat-total">0</div>
+          <div class="lbl">Total</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="stat-pending" style="color:#f59e0b">0</div>
+          <div class="lbl">Pending</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="stat-completed" style="color:#2e7d32">0</div>
+          <div class="lbl">Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="stat-duesoon" style="color:#ef4444">0</div>
+          <div class="lbl">Due ≤ 3 Days</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="stat-exams" style="color:#e91e8c">0</div>
+          <div class="lbl">Exams</div>
+        </div>
+      </div>
+
+      <!-- UPLOAD PANEL (hidden by default) -->
+      <div class="upload-panel" id="uploadPanel" style="display:none">
+        <h3>📥 Import Assignments</h3>
+        <div class="upload-tabs">
+          <button class="upload-tab active" onclick="switchUploadTab(this,'screenshot')">📸 Screenshot</button>
+          <button class="upload-tab" onclick="switchUploadTab(this,'pdf')">📄 PDF Syllabus</button>
+          <button class="upload-tab" onclick="switchUploadTab(this,'manual')">✏️ Bulk Manual</button>
+        </div>
+
+        <!-- Screenshot Tab -->
+        <div id="tab-screenshot">
+          <div class="upload-zone" onclick="document.getElementById('screenshotInput').click()"
+            ondragover="event.preventDefault()" ondrop="handleDrop(event,'screenshot')">
+            <div class="icon">📸</div>
+            <strong>Drop your calendar screenshot here</strong><br />
+            or click to browse
+            <input type="file" id="screenshotInput" accept="image/*" style="display:none"
+              onchange="handleFileSelect(event,'screenshot')" />
+          </div>
+          <div class="upload-note">
+            💡 <strong>AI Parsing:</strong> In the full version, this connects to GPT-4 Vision API.
+            It will scan the calendar image, identify all assignments/quizzes/exams/discussions
+            (ignoring calendar-only events), and auto-populate them with dates and class names.
+            For now, use the demo parse button below to simulate this.
+          </div>
+          <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
+            <div id="screenshotPreview" style="flex:1; font-size:.82rem; color:var(--subtext);"></div>
+            <button class="btn btn-primary" onclick="simulateScreenshotParse()" id="parseScreenshotBtn"
+              style="display:none">
+              🤖 Parse with AI
+            </button>
+          </div>
+        </div>
+
+        <!-- PDF Tab -->
+        <div id="tab-pdf" style="display:none">
+          <div class="upload-zone" onclick="document.getElementById('pdfInput').click()"
+            ondragover="event.preventDefault()" ondrop="handleDrop(event,'pdf')">
+            <div class="icon">📄</div>
+            <strong>Drop your syllabus PDF here</strong><br />
+            or click to browse
+            <input type="file" id="pdfInput" accept=".pdf" style="display:none"
+              onchange="handleFileSelect(event,'pdf')" />
+          </div>
+          <div class="upload-note">
+            💡 <strong>AI Parsing:</strong> In the full version, this uses PDF.js to extract text,
+            then sends it to GPT-4 to identify all graded items, due dates, point values, and
+            assignment types from the syllabus. Simulated STAT 607 data is already pre-loaded below.
+          </div>
+          <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
+            <div id="pdfPreview" style="flex:1; font-size:.82rem; color:var(--subtext);"></div>
+            <button class="btn btn-primary" onclick="simulatePDFParse()" id="parsePDFBtn" style="display:none">
+              🤖 Parse Syllabus
+            </button>
+          </div>
+        </div>
+
+        <!-- Manual Bulk Tab -->
+        <div id="tab-manual" style="display:none">
+          <div class="upload-note" style="margin-bottom:12px;">
+            Paste one assignment per line in format:<br />
+            <code style="color:#a5b4fc;">CLASS | Title | Type | YYYY-MM-DD</code><br />
+            Example: <code style="color:#a5b4fc;">STAT607 | Homework 3 | Homework | 2026-10-15</code>
+          </div>
+          <div class="form-row">
+            <textarea id="bulkInput" rows="8"
+              placeholder="STAT607 | Homework 3 | Homework | 2026-10-15&#10;STAT459 | Quiz 2 | Quiz | 2026-10-20&#10;STAT656 | Exam 1 | Exam | 2026-10-25"></textarea>
+          </div>
+          <button class="btn btn-success" style="margin-top:10px" onclick="parseBulkInput()">✅ Import All</button>
+        </div>
+      </div>
+
+      <!-- ASSIGNMENT LIST -->
+      <div id="assignmentList"></div>
+
+    </main>
+  </div>
+
+  <!-- ADD/EDIT MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 id="modalTitle">➕ Add Assignment</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="form-row">
+        <label>Title</label>
+        <input type="text" id="f-title" placeholder="e.g. Homework 3 — Cluster Sampling" />
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Class</label>
+          <select id="f-class">
+            <option value="STAT459">STAT 459 — Cat. Data</option>
+            <option value="STAT607">STAT 607 — Sampling</option>
+            <option value="STAT638">STAT 638 — Bayes</option>
+            <option value="STAT656">STAT 656 — Analytics</option>
+            <option value="STAT692">STAT 692 — Consulting</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Type</label>
+          <select id="f-type">
+            <option value="Homework">Homework</option>
+            <option value="Exam">Exam</option>
+            <option value="Quiz">Quiz</option>
+            <option value="Discussion">Discussion</option>
+            <option value="Assignment">Assignment</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Due Date</label>
+          <input type="date" id="f-date" />
+        </div>
+        <div class="form-row">
+          <label>Due Time (optional)</label>
+          <input type="time" id="f-time" value="23:59" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Notes (optional)</label>
+        <textarea id="f-notes" rows="2" placeholder="e.g. Chapters 4-6, submit on Canvas"></textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn" style="background:var(--surface2); color:var(--text)" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-success" onclick="saveAssignment()">💾 Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" style="
+  position:fixed; bottom:24px; right:24px;
+  background:#3f51b5; color:#fff;
+  padding:12px 20px; border-radius:10px;
+  font-size:.88rem; font-weight:600;
+  display:none; z-index:999;
+  box-shadow: 0 4px 20px rgba(0,0,0,.4);
+"></div>
+
+  <script>
+    // ════════════════════════════════════════
+    //  DATA STORE
+    // ════════════════════════════════════════
+
+    const CLASS_COLORS = {
+      STAT459: '#e91e8c',
+      STAT607: '#2e7d32',
+      STAT638: '#bf6000',
+      STAT656: '#c62828',
+      STAT692: '#4a148c',
+    };
+
+    const CLASS_BG = {
+      STAT459: 'rgba(233,30,140,.15)',
+      STAT607: 'rgba(46,125,50,.15)',
+      STAT638: 'rgba(191,96,0,.15)',
+      STAT656: 'rgba(198,40,40,.15)',
+      STAT692: 'rgba(74,20,140,.15)',
+    };
+
+    const TYPE_ICONS = {
+      Homework: '📝',
+      Exam: '📊',
+      Quiz: '✏️',
+      Discussion: '💬',
+      Assignment: '📌',
+    };
+
+    // Pre-seeded data based on screenshot + STAT 607 syllabus
+    let assignments = [
+
+      // ════════════════════════════════════════
+      // STAT 607 — SAMPLING [1]
+      // Three tests: Oct 6, Nov 5, Dec 3
+      // Homework = 10%, Each test = 30%
+      // ════════════════════════════════════════
+      {
+        id: uid(), class: 'STAT607', title: 'Test 1',
+        type: 'Exam', date: '2026-10-06', time: '11:10',
+        notes: 'In-class, closed book. One 8.5x11 formula sheet allowed. Covers Weeks 1–7 (SRS, Stratified, Ratio/Regression).', completed: false
+      },
+      {
+        id: uid(), class: 'STAT607', title: 'Test 2',
+        type: 'Exam', date: '2026-11-05', time: '11:10',
+        notes: 'In-class, closed book. One 8.5x11 formula sheet allowed.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT607', title: 'Test 3 — Final (Comprehensive)',
+        type: 'Exam', date: '2026-12-03', time: '11:10',
+        notes: 'Comprehensive final. In-class, closed book. One 8.5x11 formula sheet allowed.', completed: false
+      },
+
+      // ════════════════════════════════════════
+      // STAT 638 — APPLIED BAYES METHODS [2]
+      // Quizzes 20%, Exam 35%, Project 45%
+      // Quiz dates: Sep 11, Sep 25, Oct 9, Oct 23
+      // Exam: Nov 6
+      // Project presentations: Nov 23, Nov 30, Dec 2, Dec 3
+      // ════════════════════════════════════════
+      {
+        id: uid(), class: 'STAT638', title: 'Quiz 1',
+        type: 'Quiz', date: '2026-09-11', time: '06:00',
+        notes: 'Available on Canvas for 24 hours starting 6am. Timed, open book/notes/internet. Covers Weeks 1–2: Conditional distributions & Bayes rule.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT638', title: 'Quiz 2',
+        type: 'Quiz', date: '2026-09-25', time: '06:00',
+        notes: 'Available on Canvas for 24 hours starting 6am. Timed, open book/notes/internet. Covers one-parameter models & Monte Carlo.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT638', title: 'Quiz 3',
+        type: 'Quiz', date: '2026-10-09', time: '06:00',
+        notes: 'Available on Canvas for 24 hours starting 6am. Timed, open book/notes/internet. Covers Normal model & Gibbs sampling.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT638', title: 'Quiz 4',
+        type: 'Quiz', date: '2026-10-23', time: '06:00',
+        notes: 'Available on Canvas for 24 hours starting 6am. Timed, open book/notes/internet.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT638', title: 'Cumulative Exam',
+        type: 'Exam', date: '2026-11-06', time: '06:00',
+        notes: 'Available on Canvas for 24 hours starting 6am. Covers all material through Nov 3. Timed, open book/notes/internet.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT638', title: 'Project Presentation',
+        type: 'Assignment', date: '2026-11-23', time: '10:20',
+        notes: 'In-class hybrid presentation. Group project — written report 25%, presentation 10%, Q&A 10%. Groups of 3–4.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT638', title: 'Project Presentation (cont.)',
+        type: 'Assignment', date: '2026-11-30', time: '10:20',
+        notes: 'Continuation of project presentations Week 14–15.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT638', title: 'Project Presentation (cont.)',
+        type: 'Assignment', date: '2026-12-02', time: '10:20',
+        notes: 'Continuation of project presentations.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT638', title: 'Project Presentation — Final Day',
+        type: 'Assignment', date: '2026-12-03', time: '10:20',
+        notes: 'Final day of project presentations.', completed: false
+      },
+
+      // ════════════════════════════════════════
+      // STAT 659/459 — APPLIED CATEGORICAL DATA ANALYSIS [4]
+      // Homework 25%, Exam1 25%, Exam2 25%, Final 25%
+      // HW due Fridays roughly every week
+      // Exam 1: Oct 2, Exam 2: Nov 6, Final: Dec 7 10am–12pm
+      // ════════════════════════════════════════
+      {
+        id: uid(), class: 'STAT459', title: 'Homework 1',
+        type: 'Homework', date: '2026-09-04', time: '23:59',
+        notes: 'Week 2 homework. Submit on Canvas. See Canvas for exact deadline.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT459', title: 'Homework 2',
+        type: 'Homework', date: '2026-09-11', time: '23:59',
+        notes: 'Week 3 homework. Submit on Canvas.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT459', title: 'Homework 3',
+        type: 'Homework', date: '2026-09-18', time: '23:59',
+        notes: 'Week 4 homework. Submit on Canvas.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT459', title: 'Homework 4',
+        type: 'Homework', date: '2026-09-25', time: '23:59',
+        notes: 'Week 5 homework. Submit on Canvas.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT459', title: 'Exam 1',
+        type: 'Exam', date: '2026-10-02', time: '08:00',
+        notes: 'Week 6 exam. In-class. Covers Weeks 1–5.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT459', title: 'Homework 5',
+        type: 'Homework', date: '2026-10-16', time: '23:59',
+        notes: 'Week 8 homework. Submit on Canvas.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT459', title: 'Homework 6',
+        type: 'Homework', date: '2026-10-23', time: '23:59',
+        notes: 'Week 9 homework. Submit on Canvas.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT459', title: 'Homework 7',
+        type: 'Homework', date: '2026-10-30', time: '23:59',
+        notes: 'Week 10 homework. Submit on Canvas.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT459', title: 'Exam 2',
+        type: 'Exam', date: '2026-11-06', time: '08:00',
+        notes: 'Week 11 exam. In-class. Covers post-Exam 1 material.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT459', title: 'Homework 8',
+        type: 'Homework', date: '2026-11-20', time: '23:59',
+        notes: 'Week 13 homework. Submit on Canvas.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT459', title: 'Final Exam',
+        type: 'Exam', date: '2026-12-07', time: '10:00',
+        notes: 'Final exam. In-class. 10:00am–12:00pm. Comprehensive.', completed: false
+      },
+
+      // ════════════════════════════════════════
+      // STAT 656 — APPLIED ANALYTICS [3]
+      // Homework 50% (due ~every other Saturday 11:59pm)
+      // Quizzes 10% (post Thursday, due Sunday EOD — one dropped)
+      // Project 40% (Tasks 1–4, no midterm/final exam)
+      // ════════════════════════════════════════
+      {
+        id: uid(), class: 'STAT656', title: 'Homework 0 — R / Datacamp Intro',
+        type: 'Homework', date: '2026-08-29', time: '23:59',
+        notes: 'Introduction to R via Datacamp. See Canvas → Assignments → Homework 0.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Quiz 1',
+        type: 'Quiz', date: '2026-08-30', time: '23:59',
+        notes: 'Posted Thursday Aug 27, due Sunday. Open book/notes. Complete alone.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Homework 1',
+        type: 'Homework', date: '2026-09-05', time: '23:59',
+        notes: 'Due Saturday 11:59pm. Must be completed in R Markdown, knitted to .html or .pdf. Submit both .Rmd and knitted files. 30% penalty if late, not accepted after 24 hours.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Quiz 2',
+        type: 'Quiz', date: '2026-09-06', time: '23:59',
+        notes: 'Posted Thursday, due Sunday. Open book/notes. Complete alone.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Homework 2',
+        type: 'Homework', date: '2026-09-19', time: '23:59',
+        notes: 'Due Saturday 11:59pm. R Markdown format required.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Quiz 3',
+        type: 'Quiz', date: '2026-09-20', time: '23:59',
+        notes: 'Posted Thursday, due Sunday. Open book/notes.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Project Task 1',
+        type: 'Assignment', date: '2026-09-25', time: '23:59',
+        notes: '[5%] Individual — submit 1 minute video describing the problem and your proposed approach. Also form groups of 3 for remaining tasks.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Homework 3',
+        type: 'Homework', date: '2026-10-03', time: '23:59',
+        notes: 'Due Saturday 11:59pm. R Markdown format required.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Quiz 4',
+        type: 'Quiz', date: '2026-10-04', time: '23:59',
+        notes: 'Posted Thursday, due Sunday. Open book/notes.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Project Task 2',
+        type: 'Assignment', date: '2026-10-16', time: '23:59',
+        notes: '[10%] Group — submit 1-min video explaining project and a 5-min video applying the Feynman method to one topic you plan to use.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Homework 4',
+        type: 'Homework', date: '2026-10-17', time: '23:59',
+        notes: 'Due Saturday 11:59pm. R Markdown format required.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Quiz 5',
+        type: 'Quiz', date: '2026-10-18', time: '23:59',
+        notes: 'Posted Thursday, due Sunday. Open book/notes.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Homework 5',
+        type: 'Homework', date: '2026-10-31', time: '23:59',
+        notes: 'Due Saturday 11:59pm. R Markdown format required.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Quiz 6',
+        type: 'Quiz', date: '2026-11-01', time: '23:59',
+        notes: 'Posted Thursday, due Sunday. Open book/notes.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Project Task 3',
+        type: 'Assignment', date: '2026-11-06', time: '23:59',
+        notes: '[10%] Group — submit a no longer than 7-minute video answering specific questions about your project.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Homework 6',
+        type: 'Homework', date: '2026-11-14', time: '23:59',
+        notes: 'Due Saturday 11:59pm. R Markdown format required.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Quiz 7',
+        type: 'Quiz', date: '2026-11-15', time: '23:59',
+        notes: 'Posted Thursday, due Sunday. Open book/notes.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT656', title: 'Project Task 4 — Final',
+        type: 'Assignment', date: '2026-12-04', time: '23:59',
+        notes: '[15%] Group — submit a no longer than 10-minute video describing the entirety of the project.', completed: false
+      },
+
+      // ════════════════════════════════════════
+      // STAT 692 — STATISTICAL CONSULTING [5]
+      // Graded S/U. Weekly Canvas Discussion Posts (due Sundays per user)
+      // Project I Report & Presentation: Oct 12
+      // Project II Report & Presentation: Nov 30
+      // Weekly discussions: 20%, Project I 25%+10%, Project II 25%+10%, Attendance 10%
+      // ════════════════════════════════════════
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 1: What is Statistical Consulting?',
+        type: 'Discussion', date: '2026-08-30', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 2: Before & After Consulting Request',
+        type: 'Discussion', date: '2026-09-06', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 3: Holiday Week',
+        type: 'Discussion', date: '2026-09-13', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday. (Labor Day week — no class Mon Sep 7)', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 4: Before Initial Meeting with Clients',
+        type: 'Discussion', date: '2026-09-20', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 5: During Initial Meeting with Clients',
+        type: 'Discussion', date: '2026-09-27', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 6: After Initial Meeting with Clients',
+        type: 'Discussion', date: '2026-10-04', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 7: Data Collection & Processing',
+        type: 'Discussion', date: '2026-10-11', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Project I — Report & Presentation',
+        type: 'Assignment', date: '2026-10-12', time: '23:59',
+        notes: '[Report 25% + Presentation 10%] Practice Project I due Week 8. See Canvas for submission details.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 9: Statistical Issues',
+        type: 'Discussion', date: '2026-10-18', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 10: Statistical Methods I',
+        type: 'Discussion', date: '2026-10-25', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 11: Statistical Methods II',
+        type: 'Discussion', date: '2026-11-01', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 12: Design of Experiments',
+        type: 'Discussion', date: '2026-11-08', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 13: How to Write Report & Present',
+        type: 'Discussion', date: '2026-11-15', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 14: Ethics in Statistical Consulting',
+        type: 'Discussion', date: '2026-11-22', time: '23:59',
+        notes: 'Weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Project II — Report & Presentation',
+        type: 'Assignment', date: '2026-11-30', time: '23:59',
+        notes: '[Report 25% + Presentation 10%] Practice Project II due Week 15. See Canvas for submission details.', completed: false
+      },
+      {
+        id: uid(), class: 'STAT692', title: 'Discussion — Week 15: Wrap Up',
+        type: 'Discussion', date: '2026-11-29', time: '23:59',
+        notes: 'Final weekly Canvas discussion post. Due Sunday.', completed: false
+      },
+    ];
+
+    // ════════════════════════════════════════
+    //  STATE
+    // ════════════════════════════════════════
+    let activeClass = 'all';
+    let activeType = 'all';
+    let activeShow = 'all';
+    let editingId = null;
+
+    // ════════════════════════════════════════
+    //  UTILITIES
+    // ════════════════════════════════════════
+    function uid() {
+      return Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+
+    function today() {
+      // Returns today's date as YYYY-MM-DD
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function daysUntil(dateStr) {
+      const due = new Date(dateStr + 'T23:59:00');
+      const now = new Date();
+      const diff = (due - now) / (1000 * 60 * 60 * 24);
+      return diff;
+    }
+
+    function formatDate(dateStr, timeStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const opts = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+      let str = d.toLocaleDateString('en-US', opts);
+      if (timeStr) str += ` @ ${formatTime(timeStr)}`;
+      return str;
+    }
+
+    function formatTime(t) {
+      if (!t) return '';
+      const [h, m] = t.split(':').map(Number);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const hr = h % 12 || 12;
+      return `${hr}:${String(m).padStart(2, '0')}  ${ampm}`;
+    }
+
+    function getFlag(dateStr, completed) {
+      if (completed) return { label: '✓ Done', cls: 'flag-done' };
+      const d = daysUntil(dateStr);
+      if (d < 0) return { label: '⚠ Overdue', cls: 'flag-today' };
+      if (d < 1) return { label: '🔴 Due Today', cls: 'flag-today' };
+      if (d <= 1) return { label: '🟠 1 Day', cls: 'flag-one' };
+      if (d <= 3) return { label: '🟠 3 Days', cls: 'flag-three' };
+      if (d <= 7) return { label: '🟡 This Week', cls: 'flag-week' };
+      return null;
+    }
+
+    function showToast(msg, color = '#3f51b5') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = color;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2800);
+    }
+
+    // ════════════════════════════════════════
+    //  FILTERS
+    // ════════════════════════════════════════
+    function filterClass(el, cls) {
+      activeClass = cls;
+      document.querySelectorAll('.class-badge').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      renderList();
+    }
+
+    function filterType(el, type) {
+      activeType = type;
+      document.querySelectorAll('.type-pill[data-type]').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      renderList();
+    }
+
+    function filterShow(el, show) {
+      activeShow = show;
+      document.querySelectorAll('.type-pill[data-show]').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      renderList();
+    }
+
+    function getFiltered() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      return assignments
+        .filter(a => {
+          if (activeClass !== 'all' && a.class !== activeClass) return false;
+          if (activeType !== 'all' && a.type !== activeType) return false;
+          if (activeShow === 'pending' && a.completed) return false;
+          if (activeShow === 'completed' && !a.completed) return false;
+          if (search && !a.title.toLowerCase().includes(search) &&
+            !a.class.toLowerCase().includes(search) &&
+            !a.type.toLowerCase().includes(search)) return false;
+          return true;
+        })
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+    }
+
+    // ════════════════════════════════════════
+    //  RENDER
+    // ════════════════════════════════════════
+    function renderList() {
+      updateCounts();
+      updateStats();
+
+      const filtered = getFiltered();
+      const container = document.getElementById('assignmentList');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+      <div class="empty">
+        🎉 No assignments match your current filters.<br/>
+        <span style="font-size:.8rem">Try adjusting your filters or add a new assignment.</span>
+      </div>`;
+        return;
+      }
+
+      // Group by month
+      const groups = {};
+      filtered.forEach(a => {
+        const d = new Date(a.date + 'T00:00:00');
+        const label = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        if (!groups[label]) groups[label] = [];
+        groups[label].push(a);
+      });
+
+      let html = '';
+      Object.entries(groups).forEach(([month, items]) => {
+        html += `<div class="section-label">${month}</div>`;
+        items.forEach(a => {
+          const color = CLASS_COLORS[a.class] || '#888';
+          const bg = CLASS_BG[a.class] || 'rgba(100,100,100,.1)';
+          const icon = TYPE_ICONS[a.type] || '📄';
+          const flag = getFlag(a.date, a.completed);
+          const flagHtml = flag
+            ? `<span class="flag ${flag.cls}">${flag.label}</span>` : '';
+          const checkedCls = a.completed ? 'checked' : '';
+          const cardCls = a.completed ? 'completed' : '';
+
+          html += `
+        <div class="assignment-card ${cardCls}" id="card-${a.id}"
+             style="border-left-color:${color}; --card-color:${color};">
+          <style>#card-${a.id}::before { background: ${color}; }</style>
+
+          <div class="asgn-check ${checkedCls}"
+               onclick="toggleComplete('${a.id}')"
+               title="${a.completed ? 'Mark incomplete' : 'Mark complete'}">
+          </div>
+
+          <div class="asgn-body">
+            <div class="asgn-title">${icon} ${a.title}</div>
+            <div class="asgn-meta">
+              <span class="asgn-class"
+                    style="background:${bg}; color:${color};">
+                ${a.class}
+              </span>
+              <span class="asgn-type">${a.type}</span>
+              <span class="asgn-date">📅 ${formatDate(a.date, a.time)}</span>
+              ${a.notes ? `<span class="asgn-type" style="color:var(--subtext)">
+                💬 ${a.notes.slice(0, 60)}${a.notes.length > 60 ? '…' : ''}
+              </span>` : ''}
+            </div>
+          </div>
+
+          <div class="asgn-flags">
+            ${flagHtml}
+            <button onclick="editAssignment('${a.id}')"
+              style="background:var(--surface2); border:1px solid var(--border);
+                     color:var(--subtext); border-radius:6px; padding:4px 8px;
+                     cursor:pointer; font-size:.75rem;">
+              ✏️
+            </button>
+            <button onclick="deleteAssignment('${a.id}')"
+              style="background:rgba(220,38,38,.12); border:1px solid rgba(220,38,38,.3);
+                     color:#f87171; border-radius:6px; padding:4px 8px;
+                     cursor:pointer; font-size:.75rem;">
+              🗑
+            </button>
+          </div>
+        </div>`;
+        });
+      });
+
+      container.innerHTML = html;
+    }
+
+    // ════════════════════════════════════════
+    //  STATS & COUNTS
+    // ════════════════════════════════════════
+    function updateStats() {
+      const all = assignments;
+      const pending = all.filter(a => !a.completed);
+      const completed = all.filter(a => a.completed);
+      const dueSoon = pending.filter(a => daysUntil(a.date) <= 3);
+      const exams = all.filter(a => a.type === 'Exam');
+
+      document.getElementById('stat-total').textContent = all.length;
+      document.getElementById('stat-pending').textContent = pending.length;
+      document.getElementById('stat-completed').textContent = completed.length;
+      document.getElementById('stat-duesoon').textContent = dueSoon.length;
+      document.getElementById('stat-exams').textContent = exams.length;
+    }
+
+    function updateCounts() {
+      const classes = ['STAT459', 'STAT607', 'STAT638', 'STAT656', 'STAT692'];
+      document.getElementById('count-all').textContent = assignments.length;
+      classes.forEach(cls => {
+        const el = document.getElementById('count-' + cls);
+        if (el) el.textContent = assignments.filter(a => a.class === cls).length;
+      });
+    }
+
+    // ════════════════════════════════════════
+    //  TOGGLE COMPLETE
+    // ════════════════════════════════════════
+    function toggleComplete(id) {
+      const a = assignments.find(x => x.id === id);
+      if (!a) return;
+      a.completed = !a.completed;
+      showToast(
+        a.completed ? `✅ "${a.title}" marked complete!` : `↩ "${a.title}" marked incomplete`,
+        a.completed ? '#2e7d32' : '#3f51b5'
+      );
+      renderList();
+    }
+
+    // ════════════════════════════════════════
+    //  DELETE
+    // ════════════════════════════════════════
+    function deleteAssignment(id) {
+      const a = assignments.find(x => x.id === id);
+      if (!a) return;
+      if (!confirm(`Delete "${a.title}"?`)) return;
+      assignments = assignments.filter(x => x.id !== id);
+      showToast(`🗑 "${a.title}" deleted`, '#c62828');
+      renderList();
+    }
+
+    // ════════════════════════════════════════
+    //  ADD / EDIT MODAL
+    // ════════════════════════════════════════
+    function openModal(id = null) {
+      editingId = id;
+      const overlay = document.getElementById('modalOverlay');
+      const title = document.getElementById('modalTitle');
+
+      if (id) {
+        const a = assignments.find(x => x.id === id);
+        title.textContent = '✏️ Edit Assignment';
+        document.getElementById('f-title').value = a.title;
+        document.getElementById('f-class').value = a.class;
+        document.getElementById('f-type').value = a.type;
+        document.getElementById('f-date').value = a.date;
+        document.getElementById('f-time').value = a.time || '23:59';
+        document.getElementById('f-notes').value = a.notes || '';
+      } else {
+        title.textContent = '➕ Add Assignment';
+        document.getElementById('f-title').value = '';
+        document.getElementById('f-class').value = 'STAT607';
+        document.getElementById('f-type').value = 'Homework';
+        document.getElementById('f-date').value = today();
+        document.getElementById('f-time').value = '23:59';
+        document.getElementById('f-notes').value = '';
+      }
+
+      overlay.classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      editingId = null;
+    }
+
+    function saveAssignment() {
+      const title = document.getElementById('f-title').value.trim();
+      const date = document.getElementById('f-date').value;
+      if (!title) { showToast('⚠ Please enter a title', '#f59e0b'); return; }
+      if (!date) { showToast('⚠ Please enter a due date', '#f59e0b'); return; }
+
+      if (editingId) {
+        const a = assignments.find(x => x.id === editingId);
+        a.title = title;
+        a.class = document.getElementById('f-class').value;
+        a.type = document.getElementById('f-type').value;
+        a.date = date;
+        a.time = document.getElementById('f-time').value;
+        a.notes = document.getElementById('f-notes').value.trim();
+        showToast('✅ Assignment updated!', '#2e7d32');
+      } else {
+        assignments.push({
+          id: uid(),
+          title,
+          class: document.getElementById('f-class').value,
+          type: document.getElementById('f-type').value,
+          date,
+          time: document.getElementById('f-time').value,
+          notes: document.getElementById('f-notes').value.trim(),
+          completed: false,
+        });
+        showToast('✅ Assignment added!', '#2e7d32');
+      }
+
+      closeModal();
+      renderList();
+    }
+
+    function editAssignment(id) {
+      openModal(id);
+    }
+
+    // ════════════════════════════════════════
+    //  UPLOAD PANEL
+    // ════════════════════════════════════════
+    function toggleUpload() {
+      const p = document.getElementById('uploadPanel');
+      p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function switchUploadTab(el, tab) {
+      document.querySelectorAll('.upload-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      ['screenshot', 'pdf', 'manual'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+      });
+    }
+
+    function handleFileSelect(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (type === 'screenshot') {
+        document.getElementById('screenshotPreview').textContent =
+          `📸 Selected: ${file.name}`;
+        document.getElementById('parseScreenshotBtn').style.display = 'inline-block';
+      } else if (type === 'pdf') {
+        document.getElementById('pdfPreview').textContent =
+          `📄 Selected: ${file.name}`;
+        document.getElementById('parsePDFBtn').style.display = 'inline-block';
+      }
+    }
+
+    function handleDrop(event, type) {
+      event.preventDefault();
+      const file = event.dataTransfer.files[0];
+      if (!file) return;
+      const fakeEvent = { target: { files: [file] } };
+      handleFileSelect(fakeEvent, type);
+    }
+
+    // ── Simulated Screenshot AI Parse ──
+    function simulateScreenshotParse() {
+      showToast('🤖 AI parsing screenshot…', '#3f51b5');
+      setTimeout(() => {
+        const parsed = [
+          { class: 'STAT459', title: 'Discussion 2', type: 'Discussion', date: '2026-09-14', time: '23:59', notes: 'From screenshot parse' },
+          { class: 'STAT459', title: 'Quiz 2', type: 'Quiz', date: '2026-09-21', time: '23:59', notes: 'From screenshot parse' },
+          { class: 'STAT656', title: 'Assignment 2', type: 'Assignment', date: '2026-09-18', time: '23:59', notes: 'From screenshot parse' },
+        ];
+        let added = 0;
+        parsed.forEach(p => {
+          const exists = assignments.some(a => a.title === p.title && a.class === p.class);
+          if (!exists) {
+            assignments.push({ ...p, id: uid(), completed: false });
+            added++;
+          }
+        });
+        showToast(`✅ Added ${added} assignments from screenshot!`, '#2e7d32');
+        document.getElementById('screenshotPreview').textContent =
+          `✅ Parsed ${parsed.length} items — ${added} new added.`;
+        renderList();
+      }, 1800);
+    }
+
+    // ── Simulated PDF Syllabus Parse (STAT 607) ──
+    function simulatePDFParse() {
+      showToast('🤖 Parsing syllabus PDF…', '#3f51b5');
+      setTimeout(() => {
+        // Based on real STAT 607 syllabus data [1]
+        const parsed = [
+          { class: 'STAT607', title: 'Test 1', type: 'Exam', date: '2026-10-06', time: '11:10', notes: 'In-class, closed book, one formula sheet allowed. Covers Weeks 1–7.' },
+          { class: 'STAT607', title: 'Test 2', type: 'Exam', date: '2026-11-05', time: '11:10', notes: 'In-class, closed book, one formula sheet allowed.' },
+          { class: 'STAT607', title: 'Test 3 (Final)', type: 'Exam', date: '2026-12-03', time: '11:10', notes: 'Comprehensive final exam. In-class, closed book, one formula sheet.' },
+          { class: 'STAT607', title: 'Homework Set 1', type: 'Homework', date: '2026-09-07', time: '23:59', notes: 'Weeks 1–2: SRS techniques and methods' },
+          { class: 'STAT607', title: 'Homework Set 2', type: 'Homework', date: '2026-09-28', time: '23:59', notes: 'Weeks 3–5: Stratified random sampling' },
+          { class: 'STAT607', title: 'Homework Set 3', type: 'Homework', date: '2026-10-19', time: '23:59', notes: 'Weeks 6–7: Ratio and regression estimation' },
+          { class: 'STAT607', title: 'Homework Set 4', type: 'Homework', date: '2026-11-09', time: '23:59', notes: 'Weeks 8–10: Cluster sampling' },
+          { class: 'STAT607', title: 'Homework Set 5', type: 'Homework', date: '2026-11-23', time: '23:59', notes: 'Weeks 11–14: Complex surveys, nonresponse' },
+        ];
+        let added = 0;
+        parsed.forEach(p => {
+          const exists = assignments.some(a => a.title === p.title && a.class === p.class);
+          if (!exists) {
+            assignments.push({ ...p, id: uid(), completed: false });
+            added++;
+          }
+        });
+        showToast(`✅ Added ${added} items from STAT 607 syllabus!`, '#2e7d32');
+        document.getElementById('pdfPreview').textContent =
+          `✅ Parsed ${parsed.length} items — ${added} new added.`;
+        renderList();
+      }, 2000);
+    }
+
+    // ── FIXED parseBulkInput ──
+    function parseBulkInput() {
+      const raw = document.getElementById('bulkInput').value.trim();
+      const lines = raw.split('\n').filter(l => l.trim());
+      let added = 0, errors = 0;
+
+      const validTypes = ['Homework', 'Exam', 'Quiz', 'Discussion', 'Assignment'];
+      const validClasses = Object.keys(CLASS_COLORS);
+      // ['STAT459','STAT607','STAT638','STAT656','STAT692']
+
+      lines.forEach(line => {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length < 4) { errors++; return; }
+
+        const [rawClass, title, rawType, date] = parts;
+
+        // ── FIXED: exact match first, then partial, never substring ──
+        const normalizedInput = rawClass.toUpperCase().replace(/\s/g, '');
+
+        // Step 1: try exact match e.g. "STAT692" === "STAT692"
+        let matchedClass = validClasses.find(c =>
+          c.replace(/\s/g, '') === normalizedInput
+        );
+
+        // Step 2: try matching full number e.g. input "692" matches "STAT692"
+        if (!matchedClass) {
+          matchedClass = validClasses.find(c => {
+            const num = c.replace('STAT', ''); // "692"
+            // Must match the FULL number, not just contain it
+            return normalizedInput === num ||
+              normalizedInput === `STAT${num}` ||
+              normalizedInput.endsWith(num);
+          });
+        }
+
+        if (!matchedClass) { errors++; return; }
+
+        const matchedType = validTypes.find(t =>
+          t.toLowerCase() === rawType.toLowerCase()
+        ) || 'Assignment';
+
+        if (!title || !date.match(/^\d{4}-\d{2}-\d{2}$/)) { errors++; return; }
+
+        const exists = assignments.some(a =>
+          a.title === title && a.class === matchedClass
+        );
+
+        if (!exists) {
+          assignments.push({
+            id: uid(),
+            class: matchedClass,
+            title,
+            type: matchedType,
+            date,
+            time: '23:59',
+            notes: '',
+            completed: false,
+          });
+          added++;
+        }
+      });
+
+      if (errors > 0) {
+        showToast(`⚠ ${added} added, ${errors} lines had errors`, '#f59e0b');
+      } else {
+        showToast(`✅ ${added} assignments imported!`, '#2e7d32');
+      }
+      document.getElementById('bulkInput').value = '';
+      renderList();
+    }
+
+    // ════════════════════════════════════════
+    //  KEYBOARD SHORTCUTS
+    // ════════════════════════════════════════
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'n' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        openModal();
+      }
+    });
+
+    // Close modal on overlay click
+    document.getElementById('modalOverlay').addEventListener('click', function (e) {
+      if (e.target === this) closeModal();
+    });
+
+    // ════════════════════════════════════════
+    //  PROGRESS BAR (per class)
+    // ════════════════════════════════════════
+    function buildProgressBars() {
+      const classes = ['STAT459', 'STAT607', 'STAT638', 'STAT656', 'STAT692'];
+      const container = document.getElementById('progressBars');
+      if (!container) return;
+
+      let html = '';
+      classes.forEach(cls => {
+        const total = assignments.filter(a => a.class === cls).length;
+        const completed = assignments.filter(a => a.class === cls && a.completed).length;
+        const pct = total ? Math.round((completed / total) * 100) : 0;
+        const color = CLASS_COLORS[cls];
+
+        html += `
+      <div style="margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between;
+                    font-size:.78rem; margin-bottom:4px;">
+          <span style="color:${color}; font-weight:700;">${cls}</span>
+          <span style="color:var(--subtext)">${completed}/${total} &mdash; ${pct}%</span>
+        </div>
+        <div style="background:var(--surface2); border-radius:99px;
+                    height:6px; overflow:hidden;">
+          <div style="width:${pct}%; background:${color};
+                      height:100%; border-radius:99px;
+                      transition: width .4s ease;"></div>
+        </div>
+      </div>`;
+      });
+      container.innerHTML = html;
+    }
+
+    // ════════════════════════════════════════
+    //  DATE DISPLAY
+    // ════════════════════════════════════════
+    function updateHeaderDate() {
+      const el = document.getElementById('currentDateDisplay');
+      if (!el) return;
+      const now = new Date();
+      const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      el.textContent = now.toLocaleDateString('en-US', opts);
+    }
+
+    // ════════════════════════════════════════
+    //  UPCOMING PANEL (next 7 days banner)
+    // ════════════════════════════════════════
+    function buildUpcomingBanner() {
+      const container = document.getElementById('upcomingBanner');
+      if (!container) return;
+
+      const upcoming = assignments
+        .filter(a => !a.completed && daysUntil(a.date) >= 0 && daysUntil(a.date) <= 7)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      if (upcoming.length === 0) {
+        container.style.display = 'none';
+        return;
+      }
+
+      container.style.display = 'flex';
+      let html = `
+    <div style="font-size:.75rem; font-weight:700; color:#f59e0b;
+                text-transform:uppercase; letter-spacing:1px;
+                white-space:nowrap; align-self:center;">
+      🔔 Due Soon
+    </div>`;
+
+      upcoming.forEach(a => {
+        const color = CLASS_COLORS[a.class] || '#888';
+        const d = daysUntil(a.date);
+        const label = d < 1
+          ? 'TODAY'
+          : d <= 1
+            ? '1 DAY'
+            : `${Math.ceil(d)} DAYS`;
+
+        html += `
+      <div style="
+        background:var(--surface2);
+        border:1px solid var(--border);
+        border-left:3px solid ${color};
+        border-radius:8px;
+        padding:6px 12px;
+        font-size:.78rem;
+        white-space:nowrap;
+        flex-shrink:0;
+        cursor:pointer;"
+        onclick="filterClass(
+          document.querySelector('[data-class=\\'${a.class}\\']'),
+          '${a.class}'
+        )">
+        <span style="color:${color}; font-weight:700;">${a.class}</span>
+        &nbsp;${a.title.slice(0, 28)}${a.title.length > 28 ? '…' : ''}
+        &nbsp;<span style="color:#f97316; font-weight:700;">${label}</span>
+      </div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // ════════════════════════════════════════
+    //  LOCAL STORAGE PERSISTENCE
+    // ════════════════════════════════════════
+    function saveToStorage() {
+      try {
+        localStorage.setItem('semesterTracker_v1', JSON.stringify(assignments));
+      } catch (e) {
+        console.warn('LocalStorage save failed:', e);
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const saved = localStorage.getItem('semesterTracker_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            assignments = parsed;
+            showToast('📂 Loaded saved assignments', '#3f51b5');
+          }
+        }
+      } catch (e) {
+        console.warn('LocalStorage load failed:', e);
+      }
+    }
+
+    // Patch renderList to also save + rebuild progress
+    const _origRenderList = renderList;
+    // We override saveToStorage into every render cycle
+    const _patchedRender = function () {
+      _origRenderList();
+      saveToStorage();
+      buildProgressBars();
+      buildUpcomingBanner();
+    };
+    // Replace global
+    window.renderList = _patchedRender;
+
+    // ════════════════════════════════════════
+    //  EXPORT CSV
+    // ════════════════════════════════════════
+    function exportCSV() {
+      const header = 'Class,Title,Type,Due Date,Due Time,Completed,Notes';
+      const rows = assignments.map(a =>
+        [
+          a.class,
+          `"${a.title.replace(/"/g, '""')}"`,
+          a.type,
+          a.date,
+          a.time || '',
+          a.completed ? 'Yes' : 'No',
+          `"${(a.notes || '').replace(/"/g, '""')}"`,
+        ].join(',')
+      );
+      const csv = [header, ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'semester_assignments.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📥 CSV exported!', '#2e7d32');
+    }
+
+    // ════════════════════════════════════════
+    //  INIT
+    // ════════════════════════════════════════
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      updateHeaderDate();
+      renderList();
+
+      // Keyboard shortcut hint
+      setTimeout(() => {
+        showToast('💡 Tip: Ctrl+N to quickly add an assignment', '#3f51b5');
+      }, 1500);
+    });
+  </script>
+
+  <!-- UPCOMING BANNER (injected into header area) -->
+  <script>
+    // Inject progress bars section into sidebar
+    document.querySelector('.sidebar').insertAdjacentHTML('beforeend', `
+  <div class="sidebar-section">
+    <h3>Class Progress</h3>
+    <div id="progressBars"></div>
+  </div>
+
+  <div class="sidebar-section">
+    <h3>Quick Actions</h3>
+    <button class="btn btn-primary"
+            style="width:100%; margin-bottom:8px;"
+            onclick="openModal()">
+      ＋ Add Assignment
+    </button>
+    <button class="btn"
+            style="width:100%; background:var(--surface2);
+                   color:var(--text); border:1px solid var(--border);"
+            onclick="exportCSV()">
+      📥 Export CSV
+    </button>
+  </div>
+`);
+
+    // Inject upcoming banner above the assignment list
+    document.querySelector('.main').insertAdjacentHTML('afterbegin', `
+  <div id="upcomingBanner"
+       style="display:flex; gap:10px; overflow-x:auto;
+              padding:10px 12px;
+              background:var(--surface);
+              border:1px solid rgba(245,158,11,.25);
+              border-radius:10px;
+              align-items:center;
+              flex-wrap:nowrap;">
+  </div>
+`);
+  </script>
+
+</body>
+
+</html>

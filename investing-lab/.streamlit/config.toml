@@ -1,0 +1,19 @@
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+# Light theme: off-white with green + silver trim. Dark mode is switched from the sidebar (see theme.py).
+[theme]
+base = "light"
+primaryColor = "#2E7D4F"
+backgroundColor = "#FAF8F3"
+secondaryBackgroundColor = "#ECEEEC"
+textColor = "#1F2A24"
+
+[theme.sidebar]
+backgroundColor = "#E6E9E7"

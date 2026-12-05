@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JobTracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const Icon = ({ path, size = 20, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+        stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d={path} />
+      </svg>
+    );
+
+    const Icons = {
+      dashboard: "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10",
+      jobs: "M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16",
+      contacts: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75",
+      docs: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8",
+      search: "M11 17.25a6.25 6.25 0 1 1 0-12.5 6.25 6.25 0 0 1 0 12.5z M16 16l4.5 4.5",
+      plus: "M12 5v14 M5 12h14",
+      trash: "M3 6h18 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+      edit: "M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z",
+      star: "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
+      close: "M18 6L6 18 M6 6l12 12",
+      check: "M20 6L9 17l-5-5",
+      copy: "M20 9h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2z M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1",
+      external: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6 M15 3h6v6 M10 14L21 3",
+      briefcase: "M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16",
+      bell: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0",
+      filter: "M22 3H2l8 9.46V19l4 2v-8.54L22 3z",
+      download: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3",
+      upload: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12",
+      tag: "M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z M7 7h.01",
+      mail: "M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z M22 6l-10 7L2 6",
+      phone: "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13.6 19.79 19.79 0 0 1 1.61 5a2 2 0 0 1 1.99-2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 10.1a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z",
+      linkedin: "M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z M2 9h4v12H2z M4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+      globe: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M2 12h20 M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z",
+      notes: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M12 18v-6 M9 15h6",
+      refresh: "M23 4v6h-6 M1 20v-6h6 M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15",
+    };
+
+    const uid = () => Math.random().toString(36).slice(2, 10);
+    const now = () => new Date().toISOString().split("T")[0];
+    const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
+
+    const STATUS_COLORS = {
+      Wishlist: { bg: "bg-slate-100", text: "text-slate-600", dot: "bg-slate-400" },
+      Applied: { bg: "bg-blue-100", text: "text-blue-700", dot: "bg-blue-500" },
+      Interviewing: { bg: "bg-amber-100", text: "text-amber-700", dot: "bg-amber-500" },
+      Offer: { bg: "bg-green-100", text: "text-green-700", dot: "bg-green-500" },
+      Rejected: { bg: "bg-red-100", text: "text-red-700", dot: "bg-red-400" },
+      Accepted: { bg: "bg-purple-100", text: "text-purple-700", dot: "bg-purple-500" },
+      Withdrawn: { bg: "bg-gray-100", text: "text-gray-500", dot: "bg-gray-400" },
+    };
+
+    const DOC_TYPES = ["Resume", "CV", "Cover Letter", "Portfolio", "Reference List", "Other"];
+    const CONTACT_TAGS = ["Recruiter", "Hiring Manager", "Referral", "Networking", "Mentor", "Colleague", "Other"];
+
+    const JOB_BOARDS = [
+      { name: "LinkedIn", url: "https://www.linkedin.com/jobs/search/?keywords=", color: "bg-blue-600" },
+      { name: "Indeed", url: "https://www.indeed.com/jobs?q=", color: "bg-indigo-600" },
+      { name: "Glassdoor", url: "https://www.glassdoor.com/Job/jobs.htm?sc.keyword=", color: "bg-green-600" },
+      { name: "Dice", url: "https://www.dice.com/jobs?q=", color: "bg-orange-500" },
+      { name: "AngelList", url: "https://wellfound.com/jobs?q=", color: "bg-pink-600" },
+      { name: "RemoteOK", url: "https://remoteok.com/remote-", color: "bg-teal-600" },
+      { name: "We Work Remotely", url: "https://weworkremotely.com/remote-jobs/search?term=", color: "bg-cyan-700" },
+      { name: "Levels.fyi", url: "https://www.levels.fyi/jobs?search=", color: "bg-violet-600" },
+    ];
+
+    const CONTACT_SOURCES = [
+      { name: "LinkedIn People", url: "https://www.linkedin.com/search/results/people/?keywords=", color: "bg-blue-600" },
+      { name: "LinkedIn Company", url: "https://www.linkedin.com/company/", color: "bg-blue-500" },
+      { name: "Hunter.io", url: "https://hunter.io/search/", color: "bg-orange-500" },
+      { name: "Clearbit", url: "https://connect.clearbit.com/", color: "bg-indigo-500" },
+      { name: "RocketReach", url: "https://rocketreach.co/search?name=", color: "bg-red-500" },
+      { name: "GitHub", url: "https://github.com/search?q=", color: "bg-gray-800" },
+    ];
+
+    function useLocalStorage(key, init) {
+      const [val, setVal] = useState(() => {
+        try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : init; }
+        catch { return init; }
+      });
+      useEffect(() => {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }, [key, val]);
+      return [val, setVal];
+    }
+
+    const Badge = ({ status }) => {
+      const c = STATUS_COLORS[status] || STATUS_COLORS.Wishlist;
+      return (
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${c.bg} ${c.text}`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${c.dot}`} />
+          {status}
+        </span>
+      );
+    };
+
+    const Card = ({ children, className = "" }) => (
+      <div className={`bg-white rounded-2xl shadow-sm border border-gray-100 ${className}`}>{children}</div>
+    );
+
+    const Btn = ({ children, onClick, variant = "primary", size = "md", className = "", disabled = false, type = "button" }) => {
+      const sizes = { sm: "px-3 py-1.5 text-xs", md: "px-4 py-2 text-sm", lg: "px-6 py-3 text-base" };
+      const variants = {
+        primary: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm",
+        secondary: "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 shadow-sm",
+        danger: "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100",
+        ghost: "text-gray-500 hover:text-gray-700 hover:bg-gray-100",
+        success: "bg-green-600 text-white hover:bg-green-700 shadow-sm",
+      };
+      return (
+        <button type={type} onClick={onClick} disabled={disabled}
+          className={`inline-flex items-center gap-1.5 font-medium rounded-lg transition-all ${sizes[size]} ${variants[variant]} ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"} ${className}`}>
+          {children}
+        </button>
+      );
+    };
+
+    const Input = ({ label, ...props }) => (
+      <div className="flex flex-col gap-1">
+        {label && <label className="text-xs font-medium text-gray-600">{label}</label>}
+        <input className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition-all bg-white" {...props} />
+      </div>
+    );
+
+    const Select = ({ label, children, ...props }) => (
+      <div className="flex flex-col gap-1">
+        {label && <label className="text-xs font-medium text-gray-600">{label}</label>}
+        <select className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition-all bg-white" {...props}>
+          {children}
+        </select>
+      </div>
+    );
+
+    const Textarea = ({ label, ...props }) => (
+      <div className="flex flex-col gap-1">
+        {label && <label className="text-xs font-medium text-gray-600">{label}</label>}
+        <textarea className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition-all bg-white resize-y min-h-[80px]" {...props} />
+      </div>
+    );
+
+    const Modal = ({ open, onClose, title, children, width = "max-w-2xl" }) => {
+      if (!open) return null;
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+          <div className={`relative bg-white rounded-2xl shadow-2xl w-full ${width} max-h-[90vh] overflow-y-auto`}
+            onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between p-5 border-b border-gray-100">
+              <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
+              <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
+                <Icon path={Icons.close} size={18} />
+              </button>
+            </div>
+            <div className="p-5">{children}</div>
+          </div>
+        </div>
+      );
+    };
+
+    const StatCard = ({ label, value, icon, color = "indigo" }) => {
+      const colors = {
+        indigo: "from-indigo-500 to-indigo-600",
+        blue: "from-blue-500 to-blue-600",
+        green: "from-green-500 to-green-600",
+        amber: "from-amber-500 to-amber-600",
+        purple: "from-purple-500 to-purple-600",
+        red: "from-red-400 to-red-500",
+      };
+      return (
+        <Card className="p-5 flex items-center gap-4">
+          <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${colors[color]} flex items-center justify-center text-white flex-shrink-0`}>
+            <Icon path={icon} size={22} />
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-gray-800">{value}</div>
+            <div className="text-sm text-gray-500">{label}</div>
+          </div>
+        </Card>
+      );
+    };
+
+    const EmptyState = ({ icon, title, desc, action }) => (
+      <div className="flex flex-col items-center justify-center py-16 text-center">
+        <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center mb-4 text-gray-400">
+          <Icon path={icon} size={28} />
+        </div>
+        <div className="text-gray-600 font-medium mb-1">{title}</div>
+        <div className="text-gray-400 text-sm mb-4">{desc}</div>
+        {action}
+      </div>
+    );
+
+    function Dashboard({ jobs, contacts, docs, setActiveTab }) {
+      const total = jobs.length;
+      const applied = jobs.filter((j) => j.status === "Applied").length;
+      const interviewing = jobs.filter((j) => j.status === "Interviewing").length;
+      const offers = jobs.filter((j) => j.status === "Offer" || j.status === "Accepted").length;
+      const rejected = jobs.filter((j) => j.status === "Rejected").length;
+      const recentJobs = [...jobs].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+      const recentContacts = [...contacts].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4);
+      const pipeline = Object.entries(STATUS_COLORS).map(([s]) => ({ status: s, count: jobs.filter((j) => j.status === s).length })).filter((p) => p.count > 0);
+      const upcomingFollowUps = jobs.filter((j) => j.followUpDate && new Date(j.followUpDate) >= new Date()).sort((a, b) => new Date(a.followUpDate) - new Date(b.followUpDate)).slice(0, 3);
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 rounded-2xl p-6 text-white">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <h1 className="text-2xl font-bold mb-1">Welcome back 👋</h1>
+                <p className="text-indigo-200 text-sm">Here's your job search summary for today, {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}.</p>
+              </div>
+              <div className="flex gap-3">
+                <Btn onClick={() => setActiveTab("jobs")} variant="secondary" size="sm"><Icon path={Icons.plus} size={14} /> Add Job</Btn>
+                <Btn onClick={() => setActiveTab("search")} variant="ghost" size="sm" className="text-white hover:bg-white/20 border border-white/30"><Icon path={Icons.search} size={14} /> Search Jobs</Btn>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            <StatCard label="Total Tracked" value={total} icon={Icons.briefcase} color="indigo" />
+            <StatCard label="Applied" value={applied} icon={Icons.mail} color="blue" />
+            <StatCard label="Interviewing" value={interviewing} icon={Icons.phone} color="amber" />
+            <StatCard label="Offers" value={offers} icon={Icons.star} color="green" />
+            <StatCard label="Rejected" value={rejected} icon={Icons.close} color="red" />
+            <StatCard label="Contacts" value={contacts.length} icon={Icons.contacts} color="purple" />
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <Card className="p-5 xl:col-span-1">
+              <h3 className="font-semibold text-gray-700 mb-4 flex items-center gap-2"><Icon path={Icons.filter} size={16} /> Pipeline</h3>
+              {pipeline.length === 0 ? <p className="text-sm text-gray-400 text-center py-8">No jobs tracked yet</p> : (
+                <div className="space-y-3">
+                  {pipeline.map((p) => {
+                    const c = STATUS_COLORS[p.status];
+                    const pct = total > 0 ? Math.round((p.count / total) * 100) : 0;
+                    return (
+                      <div key={p.status}>
+                        <div className="flex justify-between items-center mb-1">
+                          <span className="text-xs font-medium text-gray-600">{p.status}</span>
+                          <span className="text-xs text-gray-500">{p.count} ({pct}%)</span>
+                        </div>
+                        <div className="w-full bg-gray-100 rounded-full h-2">
+                          <div className={`h-2 rounded-full ${c.dot}`} style={{ width: `${pct}%`, transition: "width 0.5s ease" }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </Card>
+
+            <Card className="p-5 xl:col-span-2">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-semibold text-gray-700 flex items-center gap-2"><Icon path={Icons.jobs} size={16} /> Recent Jobs</h3>
+                <Btn onClick={() => setActiveTab("jobs")} variant="ghost" size="sm">View all →</Btn>
+              </div>
+              {recentJobs.length === 0 ? <EmptyState icon={Icons.jobs} title="No jobs yet" desc="Start tracking your applications" /> : (
+                <div className="space-y-2">
+                  {recentJobs.map((j) => (
+                    <div key={j.id} className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 transition-colors">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-100 to-blue-100 flex items-center justify-center text-indigo-600 font-bold text-sm flex-shrink-0">
+                          {j.company?.[0]?.toUpperCase() || "?"}
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium text-gray-800">{j.title}</div>
+                          <div className="text-xs text-gray-400">{j.company} · {j.location || "Remote"}</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge status={j.status} />
+                        <span className="text-xs text-gray-400 hidden sm:block">{fmtDate(j.createdAt)}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <Card className="p-5">
+              <h3 className="font-semibold text-gray-700 mb-4 flex items-center gap-2"><Icon path={Icons.bell} size={16} /> Upcoming Follow-ups</h3>
+              {upcomingFollowUps.length === 0 ? <p className="text-sm text-gray-400 text-center py-6">No upcoming follow-ups</p> : (
+                <div className="space-y-3">
+                  {upcomingFollowUps.map((j) => {
+                    const daysUntil = Math.ceil((new Date(j.followUpDate) - new Date()) / 86400000);
+                    return (
+                      <div key={j.id} className="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-100">
+                        <div>
+                          <div className="text-sm font-medium text-gray-800">{j.title}</div>
+                          <div className="text-xs text-gray-500">{j.company}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-xs font-semibold text-amber-600">{daysUntil === 0 ? "Today!" : daysUntil === 1 ? "Tomorrow" : `${daysUntil} days`}</div>
+                          <div className="text-xs text-gray-400">{fmtDate(j.followUpDate)}</div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </Card>
+
+            <Card className="p-5">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-semibold text-gray-700 flex items-center gap-2"><Icon path={Icons.contacts} size={16} /> Recent Contacts</h3>
+                <Btn onClick={() => setActiveTab("contacts")} variant="ghost" size="sm">View all →</Btn>
+              </div>
+              {recentContacts.length === 0 ? <EmptyState icon={Icons.contacts} title="No contacts yet" desc="Track your networking connections" /> : (
+                <div className="space-y-2">
+                  {recentContacts.map((c) => (
+                    <div key={c.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center text-purple-600 font-bold text-sm flex-shrink-0">
+                        {c.name?.[0]?.toUpperCase() || "?"}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium text-gray-800 truncate">{c.name}</div>
+                        <div className="text-xs text-gray-400 truncate">{c.title} {c.company ? `@ ${c.company}` : ""}</div>
+                      </div>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-purple-50 text-purple-600">{c.tag || "Contact"}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          </div>
+
+          <Card className="p-5">
+            <h3 className="font-semibold text-gray-700 mb-4">Quick Actions</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                { label: "Add Job", icon: Icons.plus, tab: "jobs", color: "bg-indigo-50 text-indigo-600 hover:bg-indigo-100" },
+                { label: "Add Contact", icon: Icons.contacts, tab: "contacts", color: "bg-purple-50 text-purple-600 hover:bg-purple-100" },
+                { label: "Add Document", icon: Icons.docs, tab: "docs", color: "bg-blue-50 text-blue-600 hover:bg-blue-100" },
+                { label: "Search Jobs", icon: Icons.search, tab: "search", color: "bg-green-50 text-green-600 hover:bg-green-100" },
+              ].map((a) => (
+                <button key={a.tab} onClick={() => setActiveTab(a.tab)} className={`flex flex-col items-center gap-2 p-4 rounded-xl transition-colors ${a.color}`}>
+                  <Icon path={a.icon} size={22} />
+                  <span className="text-sm font-medium">{a.label}</span>
+                </button>
+              ))}
+            </div>
+          </Card>
+        </div>
+      );
+    }
+
+    function JobForm({ initial, onSave, onClose, docs }) {
+      const [form, setForm] = useState(initial || {
+        title: "", company: "", location: "", status: "Wishlist", url: "", salary: "",
+        jobType: "Full-time", remote: false, description: "", notes: "", followUpDate: "",
+        appliedDate: "", resumeUsed: "", coverLetterUsed: "", priority: "Medium",
+        tags: "", contactName: "", contactEmail: "",
+      });
+      const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+      const resumes = docs.filter((d) => d.type === "Resume" || d.type === "CV");
+      const coverLetters = docs.filter((d) => d.type === "Cover Letter");
+      return (
+        <form onSubmit={(e) => { e.preventDefault(); onSave(form); }} className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input label="Job Title *" value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="Software Engineer" required />
+            <Input label="Company *" value={form.company} onChange={(e) => set("company", e.target.value)} placeholder="Acme Inc." required />
+            <Input label="Location" value={form.location} onChange={(e) => set("location", e.target.value)} placeholder="New York, NY" />
+            <Select label="Status" value={form.status} onChange={(e) => set("status", e.target.value)}>
+              {Object.keys(STATUS_COLORS).map((s) => <option key={s}>{s}</option>)}
+            </Select>
+            <Input label="Salary / Range" value={form.salary} onChange={(e) => set("salary", e.target.value)} placeholder="$80,000 – $100,000" />
+            <Select label="Job Type" value={form.jobType} onChange={(e) => set("jobType", e.target.value)}>
+              {["Full-time", "Part-time", "Contract", "Freelance", "Internship", "Co-op"].map((t) => <option key={t}>{t}</option>)}
+            </Select>
+            <Input label="Job URL" value={form.url} onChange={(e) => set("url", e.target.value)} placeholder="https://..." />
+            <Select label="Priority" value={form.priority} onChange={(e) => set("priority", e.target.value)}>
+              {["High", "Medium", "Low"].map((p) => <option key={p}>{p}</option>)}
+            </Select>
+            <Input label="Applied Date" type="date" value={form.appliedDate} onChange={(e) => set("appliedDate", e.target.value)} />
+            <Input label="Follow-up Date" type="date" value={form.followUpDate} onChange={(e) => set("followUpDate", e.target.value)} />
+            <Select label="Resume Used" value={form.resumeUsed} onChange={(e) => set("resumeUsed", e.target.value)}>
+              <option value="">— Select Resume —</option>
+              {resumes.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
+            </Select>
+            <Select label="Cover Letter Used" value={form.coverLetterUsed} onChange={(e) => set("coverLetterUsed", e.target.value)}>
+              <option value="">— Select Cover Letter —</option>
+              {coverLetters.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
+            </Select>
+            <Input label="Contact Name" value={form.contactName} onChange={(e) => set("contactName", e.target.value)} placeholder="Jane Smith" />
+            <Input label="Contact Email" value={form.contactEmail} onChange={(e) => set("contactEmail", e.target.value)} placeholder="jane@acme.com" />
+            <Input label="Tags (comma-separated)" value={form.tags} onChange={(e) => set("tags", e.target.value)} placeholder="backend, senior, fintech" />
+            <div className="flex items-center gap-2 mt-4">
+              <input type="checkbox" id="remote" checked={form.remote} onChange={(e) => set("remote", e.target.checked)} className="w-4 h-4 rounded accent-indigo-600" />
+              <label htmlFor="remote" className="text-sm text-gray-600">Remote Position</label>
+            </div>
+          </div>
+          <Textarea label="Job Description" value={form.description} onChange={(e) => set("description", e.target.value)} placeholder="Paste the job description here..." />
+          <Textarea label="Notes" value={form.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Interview prep notes, impressions, next steps..." />
+          <div className="flex gap-3 pt-2">
+            <Btn type="submit" variant="primary"><Icon path={Icons.check} size={14} /> {initial ? "Save Changes" : "Add Job"}</Btn>
+            <Btn type="button" variant="secondary" onClick={onClose}>Cancel</Btn>
+          </div>
+        </form>
+      );
+    }
+
+    function JobCard({ job, onEdit, onDelete, onStatusChange, docs }) {
+      const [expanded, setExpanded] = useState(false);
+      const resumeDoc = docs.find((d) => d.id === job.resumeUsed);
+      const clDoc = docs.find((d) => d.id === job.coverLetterUsed);
+      const priorityColors = { High: "text-red-500", Medium: "text-amber-500", Low: "text-green-500" };
+      return (
+        <Card className="p-4 hover:shadow-md transition-shadow">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-100 to-blue-100 flex items-center justify-center text-indigo-600 font-bold text-sm flex-shrink-0">
+              {job.company?.[0]?.toUpperCase() || "?"}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-start justify-between gap-2 flex-wrap">
+                <div>
+                  <div className="font-semibold text-gray-800 text-sm leading-tight">{job.title}</div>
+                  <div className="text-xs text-gray-500 mt-0.5">{job.company} {job.location ? `· ${job.location}` : ""} {job.remote ? "· 🌐 Remote" : ""}</div>
+                </div>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <span className={`text-xs font-medium ${priorityColors[job.priority] || "text-gray-400"}`}>● {job.priority}</span>
+                  <Badge status={job.status} />
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {job.salary && <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full">💰 {job.salary}</span>}
+                {job.jobType && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{job.jobType}</span>}
+                {job.tags && job.tags.split(",").map((t) => t.trim()).filter(Boolean).map((t) => (
+                  <span key={t} className="text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full">#{t}</span>
+                ))}
+              </div>
+              <div className="flex items-center gap-3 mt-3 flex-wrap">
+                <Select value={job.status} onChange={(e) => onStatusChange(job.id, e.target.value)}>
+                  {Object.keys(STATUS_COLORS).map((s) => <option key={s}>{s}</option>)}
+                </Select>
+                <Btn size="sm" variant="ghost" onClick={() => setExpanded((e) => !e)}>{expanded ? "Less ▲" : "More ▼"}</Btn>
+                {job.url && (
+                  <a href={job.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-indigo-500 hover:text-indigo-700">
+                    <Icon path={Icons.external} size={12} /> View Job
+                  </a>
+                )}
+                <div className="ml-auto flex gap-1">
+                  <Btn size="sm" variant="ghost" onClick={() => onEdit(job)}><Icon path={Icons.edit} size={14} /></Btn>
+                  <Btn size="sm" variant="ghost" onClick={() => onDelete(job.id)} className="text-red-400 hover:text-red-600 hover:bg-red-50"><Icon path={Icons.trash} size={14} /></Btn>
+                </div>
+              </div>
+              {expanded && (
+                <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                    {job.appliedDate && <div className="bg-blue-50 rounded-lg p-2"><div className="text-gray-500 mb-0.5">Applied</div><div className="font-medium text-blue-700">{fmtDate(job.appliedDate)}</div></div>}
+                    {job.followUpDate && <div className="bg-amber-50 rounded-lg p-2"><div className="text-gray-500 mb-0.5">Follow-up</div><div className="font-medium text-amber-700">{fmtDate(job.followUpDate)}</div></div>}
+                    {job.contactName && <div className="bg-purple-50 rounded-lg p-2"><div className="text-gray-500 mb-0.5">Contact</div><div className="font-medium text-purple-700">{job.contactName}</div>{job.contactEmail && <div className="text-purple-500 truncate">{job.contactEmail}</div>}</div>}
+                    {resumeDoc && <div className="bg-green-50 rounded-lg p-2"><div className="text-gray-500 mb-0.5">Resume Used</div><div className="font-medium text-green-700 truncate">{resumeDoc.title}</div></div>}
+                    {clDoc && <div className="bg-teal-50 rounded-lg p-2"><div className="text-gray-500 mb-0.5">Cover Letter</div><div className="font-medium text-teal-700 truncate">{clDoc.title}</div></div>}
+                  </div>
+                  {job.description && <div><div className="text-xs font-medium text-gray-500 mb-1">Job Description</div><p className="text-xs text-gray-600 bg-gray-50 rounded-lg p-3 leading-relaxed whitespace-pre-wrap line-clamp-6">{job.description}</p></div>}
+                  {job.notes && <div><div className="text-xs font-medium text-gray-500 mb-1">Notes</div><p className="text-xs text-gray-600 bg-yellow-50 rounded-lg p-3 leading-relaxed whitespace-pre-wrap">{job.notes}</p></div>}
+                  <div className="text-xs text-gray-400">Added {fmtDate(job.createdAt)}</div>
+                </div>
+              )}
+            </div>
+          </div>
+        </Card>
+      );
+    }
+
+    function JobsTab({ jobs, setJobs, docs }) {
+      const [showForm, setShowForm] = useState(false);
+      const [editing, setEditing] = useState(null);
+      const [search, setSearch] = useState("");
+      const [filterStatus, setFilterStatus] = useState("All");
+      const [filterPriority, setFilterPriority] = useState("All");
+      const [sortBy, setSortBy] = useState("newest");
+      const [viewMode, setViewMode] = useState("list");
+
+      const addJob = (form) => { setJobs((prev) => [...prev, { ...form, id: uid(), createdAt: now() }]); setShowForm(false); };
+      const updateJob = (form) => { setJobs((prev) => prev.map((j) => j.id === editing.id ? { ...j, ...form } : j)); setEditing(null); };
+      const deleteJob = (id) => { if (window.confirm("Delete this job?")) setJobs((prev) => prev.filter((j) => j.id !== id)); };
+      const changeStatus = (id, status) => { setJobs((prev) => prev.map((j) => j.id === id ? { ...j, status } : j)); };
+
+      const filtered = jobs
+        .filter((j) => { const q = search.toLowerCase(); return !q || j.title?.toLowerCase().includes(q) || j.company?.toLowerCase().includes(q) || j.location?.toLowerCase().includes(q) || j.tags?.toLowerCase().includes(q); })
+        .filter((j) => filterStatus === "All" || j.status === filterStatus)
+        .filter((j) => filterPriority === "All" || j.priority === filterPriority)
+        .sort((a, b) => {
+          if (sortBy === "newest") return new Date(b.createdAt) - new Date(a.createdAt);
+          if (sortBy === "oldest") return new Date(a.createdAt) - new Date(b.createdAt);
+          if (sortBy === "company") return (a.company || "").localeCompare(b.company || "");
+          if (sortBy === "title") return (a.title || "").localeCompare(b.title || "");
+          if (sortBy === "followup") return new Date(a.followUpDate || "9999") - new Date(b.followUpDate || "9999");
+          return 0;
+        });
+
+      return (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div><h2 className="text-xl font-bold text-gray-800">Job Applications</h2><p className="text-sm text-gray-500">{filtered.length} of {jobs.length} jobs</p></div>
+            <Btn onClick={() => setShowForm(true)} variant="primary"><Icon path={Icons.plus} size={14} /> Add Job</Btn>
+          </div>
+          <Card className="p-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div className="lg:col-span-2 relative">
+                <input className="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" placeholder="Search jobs, companies, tags..." value={search} onChange={(e) => setSearch(e.target.value)} />
+                <span className="absolute left-3 top-2.5 text-gray-400"><Icon path={Icons.search} size={14} /></span>
+              </div>
+              <Select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+                <option value="All">All Statuses</option>
+                {Object.keys(STATUS_COLORS).map((s) => <option key={s}>{s}</option>)}
+              </Select>
+              <Select value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)}>
+                <option value="All">All Priorities</option>
+                <option>High</option><option>Medium</option><option>Low</option>
+              </Select>
+              <Select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="company">Company A-Z</option>
+                <option value="title">Title A-Z</option>
+                <option value="followup">Follow-up Date</option>
+              </Select>
+            </div>
+          </Card>
+          <div className="flex gap-2">
+            {["list", "kanban"].map((m) => (
+              <Btn key={m} size="sm" variant={viewMode === m ? "primary" : "secondary"} onClick={() => setViewMode(m)}>
+                {m === "list" ? "📋 List" : "🗂 Kanban"}
+              </Btn>
+            ))}
+          </div>
+          {viewMode === "kanban" && (
+            <div className="overflow-x-auto pb-4">
+              <div className="flex gap-4 min-w-max">
+                {Object.keys(STATUS_COLORS).map((status) => {
+                  const cols = filtered.filter((j) => j.status === status);
+                  const c = STATUS_COLORS[status];
+                  return (
+                    <div key={status} className="w-64 flex-shrink-0">
+                      <div className={`flex items-center gap-2 mb-3 px-3 py-2 rounded-xl ${c.bg}`}>
+                        <span className={`w-2 h-2 rounded-full ${c.dot}`} />
+                        <span className={`text-xs font-semibold ${c.text}`}>{status}</span>
+                        <span className={`ml-auto text-xs font-bold ${c.text}`}>{cols.length}</span>
+                      </div>
+                      <div className="space-y-2">
+                        {cols.map((j) => (
+                          <Card key={j.id} className="p-3 cursor-pointer hover:shadow-md transition-shadow">
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-100 to-blue-100 flex items-center justify-center text-indigo-600 font-bold text-xs">{j.company?.[0]?.toUpperCase()}</div>
+                              <div className="min-w-0">
+                                <div className="text-xs font-semibold text-gray-800 truncate">{j.title}</div>
+                                <div className="text-xs text-gray-400 truncate">{j.company}</div>
+                              </div>
+                            </div>
+                            {j.salary && <div className="text-xs text-green-600 mb-1">💰 {j.salary}</div>}
+                            {j.followUpDate && <div className="text-xs text-amber-600">⏰ {fmtDate(j.followUpDate)}</div>}
+                            <div className="flex gap-1 mt-2">
+                              <Btn size="sm" variant="ghost" onClick={() => setEditing(j)} className="p-1"><Icon path={Icons.edit} size={12} /></Btn>
+                              <Btn size="sm" variant="ghost" onClick={() => deleteJob(j.id)} className="p-1 text-red-400"><Icon path={Icons.trash} size={12} /></Btn>
+                              {j.url && <a href={j.url} target="_blank" rel="noopener noreferrer" className="p-1 rounded hover:bg-gray-100 text-indigo-400"><Icon path={Icons.external} size={12} /></a>}
+                            </div>
+                          </Card>
+                        ))}
+                        {cols.length === 0 && <div className="text-xs text-gray-400 text-center py-6 border-2 border-dashed border-gray-200 rounded-xl">No jobs here</div>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {viewMode === "list" && (
+            <div className="space-y-3">
+              {filtered.length === 0 ? (
+                <Card><EmptyState icon={Icons.jobs} title="No jobs found" desc="Add your first job application to get started" action={<Btn onClick={() => setShowForm(true)} variant="primary"><Icon path={Icons.plus} size={14} /> Add Job</Btn>} /></Card>
+              ) : (
+                filtered.map((j) => <JobCard key={j.id} job={j} onEdit={setEditing} onDelete={deleteJob} onStatusChange={changeStatus} docs={docs} />)
+              )}
+            </div>
+          )}
+          <Modal open={showForm} onClose={() => setShowForm(false)} title="Add New Job Application">
+            <JobForm onSave={addJob} onClose={() => setShowForm(false)} docs={docs} />
+          </Modal>
+          <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit Job Application">
+            {editing && <JobForm initial={editing} onSave={updateJob} onClose={() => setEditing(null)} docs={docs} />}
+          </Modal>
+        </div>
+      );
+    }
+
+    function ContactForm({ initial, onSave, onClose }) {
+      const [form, setForm] = useState(initial || { name: "", title: "", company: "", email: "", phone: "", linkedin: "", website: "", tag: "Recruiter", notes: "", lastContacted: "", nextFollowUp: "", location: "", source: "" });
+      const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+      return (
+        <form onSubmit={(e) => { e.preventDefault(); onSave(form); }} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input label="Full Name *" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Jane Smith" required />
+            <Input label="Job Title" value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="Senior Recruiter" />
+            <Input label="Company" value={form.company} onChange={(e) => set("company", e.target.value)} placeholder="Acme Inc." />
+            <Select label="Tag / Role" value={form.tag} onChange={(e) => set("tag", e.target.value)}>
+              {CONTACT_TAGS.map((t) => <option key={t}>{t}</option>)}
+            </Select>
+            <Input label="Email" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} placeholder="jane@acme.com" />
+            <Input label="Phone" type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+1 (555) 000-0000" />
+            <Input label="LinkedIn URL" value={form.linkedin} onChange={(e) => set("linkedin", e.target.value)} placeholder="https://linkedin.com/in/..." />
+            <Input label="Website / GitHub" value={form.website} onChange={(e) => set("website", e.target.value)} placeholder="https://..." />
+            <Input label="Location" value={form.location} onChange={(e) => set("location", e.target.value)} placeholder="San Francisco, CA" />
+            <Input label="How you met / Source" value={form.source} onChange={(e) => set("source", e.target.value)} placeholder="LinkedIn, Referral, Event..." />
+            <Input label="Last Contacted" type="date" value={form.lastContacted} onChange={(e) => set("lastContacted", e.target.value)} />
+            <Input label="Next Follow-up" type="date" value={form.nextFollowUp} onChange={(e) => set("nextFollowUp", e.target.value)} />
+          </div>
+          <Textarea label="Notes" value={form.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Context, conversation history, action items..." />
+          <div className="flex gap-3 pt-2">
+            <Btn type="submit" variant="primary"><Icon path={Icons.check} size={14} /> {initial ? "Save Changes" : "Add Contact"}</Btn>
+            <Btn type="button" variant="secondary" onClick={onClose}>Cancel</Btn>
+          </div>
+        </form>
+      );
+    }
+
+    function ContactCard({ contact, onEdit, onDelete }) {
+      const [expanded, setExpanded] = useState(false);
+      const tagColors = { Recruiter: "bg-blue-50 text-blue-600", "Hiring Manager": "bg-purple-50 text-purple-600", Referral: "bg-green-50 text-green-600", Networking: "bg-amber-50 text-amber-600", Mentor: "bg-rose-50 text-rose-600", Colleague: "bg-teal-50 text-teal-600", Other: "bg-gray-50 text-gray-600" };
+      return (
+        <Card className="p-4 hover:shadow-md transition-shadow">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center text-purple-600 font-bold text-sm flex-shrink-0">
+              {contact.name?.[0]?.toUpperCase() || "?"}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-start justify-between gap-2 flex-wrap">
+                <div>
+                  <div className="font-semibold text-gray-800 text-sm">{contact.name}</div>
+                  <div className="text-xs text-gray-500">{contact.title}{contact.company ? ` @ ${contact.company}` : ""}</div>
+                </div>
+                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${tagColors[contact.tag] || tagColors.Other}`}>{contact.tag}</span>
+              </div>
+              <div className="flex flex-wrap gap-3 mt-2">
+                {contact.email && <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-indigo-600 transition-colors"><Icon path={Icons.mail} size={12} /> {contact.email}</a>}
+                {contact.phone && <a href={`tel:${contact.phone}`} className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-indigo-600 transition-colors"><Icon path={Icons.phone} size={12} /> {contact.phone}</a>}
+                {contact.linkedin && <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-blue-500 hover:text-blue-700 transition-colors"><Icon path={Icons.linkedin} size={12} /> LinkedIn</a>}
+                {contact.website && <a href={contact.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-indigo-600 transition-colors"><Icon path={Icons.globe} size={12} /> Website</a>}
+              </div>
+              <div className="flex items-center gap-2 mt-3">
+                <Btn size="sm" variant="ghost" onClick={() => setExpanded((e) => !e)}>{expanded ? "Less ▲" : "More ▼"}</Btn>
+                <div className="ml-auto flex gap-1">
+                  <Btn size="sm" variant="ghost" onClick={() => onEdit(contact)}><Icon path={Icons.edit} size={14} /></Btn>
+                  <Btn size="sm" variant="ghost" onClick={() => onDelete(contact.id)} className="text-red-400 hover:text-red-600 hover:bg-red-50"><Icon path={Icons.trash} size={14} /></Btn>
+                </div>
+              </div>
+              {expanded && (
+                <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                    {contact.location && <div className="bg-gray-50 rounded-lg p-2"><div className="text-gray-400 mb-0.5">Location</div><div className="font-medium text-gray-700">{contact.location}</div></div>}
+                    {contact.source && <div className="bg-blue-50 rounded-lg p-2"><div className="text-gray-400 mb-0.5">Source</div><div className="font-medium text-blue-700">{contact.source}</div></div>}
+                    {contact.lastContacted && <div className="bg-green-50 rounded-lg p-2"><div className="text-gray-400 mb-0.5">Last Contacted</div><div className="font-medium text-green-700">{fmtDate(contact.lastContacted)}</div></div>}
+                    {contact.nextFollowUp && <div className="bg-amber-50 rounded-lg p-2"><div className="text-gray-400 mb-0.5">Next Follow-up</div><div className="font-medium text-amber-700">{fmtDate(contact.nextFollowUp)}</div></div>}
+                  </div>
+                  {contact.notes && <div><div className="text-xs font-medium text-gray-500 mb-1">Notes</div><p className="text-xs text-gray-600 bg-yellow-50 rounded-lg p-3 leading-relaxed whitespace-pre-wrap">{contact.notes}</p></div>}
+                  <div className="text-xs text-gray-400">Added {fmtDate(contact.createdAt)}</div>
+                </div>
+              )}
+            </div>
+          </div>
+        </Card>
+      );
+    }
+
+    function ContactsTab({ contacts, setContacts }) {
+      const [showForm, setShowForm] = useState(false);
+      const [editing, setEditing] = useState(null);
+      const [search, setSearch] = useState("");
+      const [filterTag, setFilterTag] = useState("All");
+      const [sortBy, setSortBy] = useState("newest");
+
+      const addContact = (form) => { setContacts((prev) => [...prev, { ...form, id: uid(), createdAt: now() }]); setShowForm(false); };
+      const updateContact = (form) => { setContacts((prev) => prev.map((c) => c.id === editing.id ? { ...c, ...form } : c)); setEditing(null); };
+      const deleteContact = (id) => { if (window.confirm("Delete this contact?")) setContacts((prev) => prev.filter((c) => c.id !== id)); };
+
+      const filtered = contacts
+        .filter((c) => { const q = search.toLowerCase(); return !q || c.name?.toLowerCase().includes(q) || c.company?.toLowerCase().includes(q) || c.email?.toLowerCase().includes(q) || c.title?.toLowerCase().includes(q); })
+        .filter((c) => filterTag === "All" || c.tag === filterTag)
+        .sort((a, b) => {
+          if (sortBy === "newest") return new Date(b.createdAt) - new Date(a.createdAt);
+          if (sortBy === "name") return (a.name || "").localeCompare(b.name || "");
+          if (sortBy === "company") return (a.company || "").localeCompare(b.company || "");
+          if (sortBy === "followup") return new Date(a.nextFollowUp || "9999") - new Date(b.nextFollowUp || "9999");
+          return 0;
+        });
+
+      const upcomingFollowUps = contacts.filter((c) => c.nextFollowUp && new Date(c.nextFollowUp) >= new Date()).sort((a, b) => new Date(a.nextFollowUp) - new Date(b.nextFollowUp)).slice(0, 3);
+
+      return (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div><h2 className="text-xl font-bold text-gray-800">Contacts</h2><p className="text-sm text-gray-500">{filtered.length} of {contacts.length} contacts</p></div>
+            <Btn onClick={() => setShowForm(true)} variant="primary"><Icon path={Icons.plus} size={14} /> Add Contact</Btn>
+          </div>
+          {upcomingFollowUps.length > 0 && (
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+              <div className="flex items-center gap-2 mb-3"><Icon path={Icons.bell} size={16} color="#d97706" /><span className="text-sm font-semibold text-amber-700">Upcoming Follow-ups</span></div>
+              <div className="flex flex-wrap gap-2">
+                {upcomingFollowUps.map((c) => {
+                  const days = Math.ceil((new Date(c.nextFollowUp) - new Date()) / 86400000);
+                  return (
+                    <div key={c.id} className="bg-white rounded-xl px-3 py-2 border border-amber-200 text-xs">
+                      <span className="font-medium text-gray-700">{c.name}</span>
+                      <span className="text-amber-600 ml-2">{days === 0 ? "Today!" : days === 1 ? "Tomorrow" : `${days}d`}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          <Card className="p-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="relative">
+                <input className="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" placeholder="Search contacts..." value={search} onChange={(e) => setSearch(e.target.value)} />
+                <span className="absolute left-3 top-2.5 text-gray-400"><Icon path={Icons.search} size={14} /></span>
+              </div>
+              <Select value={filterTag} onChange={(e) => setFilterTag(e.target.value)}>
+                <option value="All">All Tags</option>
+                {CONTACT_TAGS.map((t) => <option key={t}>{t}</option>)}
+              </Select>
+              <Select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                <option value="newest">Newest First</option>
+                <option value="name">Name A-Z</option>
+                <option value="company">Company A-Z</option>
+                <option value="followup">Follow-up Date</option>
+              </Select>
+            </div>
+          </Card>
+          <div className="flex flex-wrap gap-2">
+            {CONTACT_TAGS.map((tag) => {
+              const count = contacts.filter((c) => c.tag === tag).length;
+              if (count === 0) return null;
+              return (
+                <button key={tag} onClick={() => setFilterTag(filterTag === tag ? "All" : tag)}
+                  className={`text-xs px-3 py-1 rounded-full transition-colors font-medium ${filterTag === tag ? "bg-indigo-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
+                  {tag} ({count})
+                </button>
+              );
+            })}
+          </div>
+          <div className="space-y-3">
+            {filtered.length === 0 ? (
+              <Card><EmptyState icon={Icons.contacts} title="No contacts found" desc="Start building your network" action={<Btn onClick={() => setShowForm(true)} variant="primary"><Icon path={Icons.plus} size={14} /> Add Contact</Btn>} /></Card>
+            ) : (
+              filtered.map((c) => <ContactCard key={c.id} contact={c} onEdit={setEditing} onDelete={deleteContact} />)
+            )}
+          </div>
+          <Modal open={showForm} onClose={() => setShowForm(false)} title="Add New Contact"><ContactForm onSave={addContact} onClose={() => setShowForm(false)} /></Modal>
+          <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit Contact">{editing && <ContactForm initial={editing} onSave={updateContact} onClose={() => setEditing(null)} />}</Modal>
+        </div>
+      );
+    }
+
+        function DocForm({ initial, onSave, onClose }) {
+      const [form, setForm] = useState(initial || { title: "", type: "Resume", version: "v1.0", content: "", targetRole: "", notes: "", tags: "", isDefault: false, fileName: "", fileData: "" });
+      const [inputMode, setInputMode] = useState("text");
+      const [dragging, setDragging] = useState(false);
+      const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+
+      const handleFile = (file) => {
+        if (!file) return;
+        set("fileName", file.name);
+        if (!form.title) set("title", file.name.replace(/\.[^/.]+$/, ""));
+        const ext = file.name.split(".").pop().toLowerCase();
+        if (ext === "txt" || ext === "md") {
+          const reader = new FileReader();
+          reader.onload = (e) => set("content", e.target.result);
+          reader.readAsText(file);
+        } else {
+          const reader = new FileReader();
+          reader.onload = (e) => set("fileData", e.target.result);
+          reader.readAsDataURL(file);
+          set("content", `[File uploaded: ${file.name}]\n\nThis is a ${ext.toUpperCase()} file. Use the download button to view it.`);
+        }
+      };
+
+      const handleDrop = (e) => {
+        e.preventDefault();
+        setDragging(false);
+        const file = e.dataTransfer.files[0];
+        if (file) handleFile(file);
+      };
+
+      const downloadFile = () => {
+        if (!form.fileData) return;
+        const a = document.createElement("a");
+        a.href = form.fileData;
+        a.download = form.fileName || "document";
+        a.click();
+      };
+
+      return (
+        <form onSubmit={(e) => { e.preventDefault(); onSave(form); }} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input label="Document Title *" value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="Software Engineer Resume 2024" required />
+            <Select label="Document Type" value={form.type} onChange={(e) => set("type", e.target.value)}>
+              {DOC_TYPES.map((t) => <option key={t}>{t}</option>)}
+            </Select>
+            <Input label="Version" value={form.version} onChange={(e) => set("version", e.target.value)} placeholder="v1.0" />
+            <Input label="Target Role / Company" value={form.targetRole} onChange={(e) => set("targetRole", e.target.value)} placeholder="Senior Engineer, FAANG" />
+            <Input label="Tags (comma-separated)" value={form.tags} onChange={(e) => set("tags", e.target.value)} placeholder="backend, senior, tailored" />
+            <div className="flex items-center gap-2 mt-4">
+              <input type="checkbox" id="isDefault" checked={form.isDefault} onChange={(e) => set("isDefault", e.target.checked)} className="w-4 h-4 accent-indigo-600" />
+              <label htmlFor="isDefault" className="text-sm text-gray-600">Set as default version</label>
+            </div>
+          </div>
+
+          {/* Mode toggle */}
+          <div>
+            <label className="text-xs font-medium text-gray-600 mb-2 block">Document Content</label>
+            <div className="flex gap-2 mb-3">
+              {[{ id: "text", label: "📝 Paste Text" }, { id: "file", label: "📎 Upload File" }].map((m) => (
+                <button key={m.id} type="button" onClick={() => setInputMode(m.id)}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${inputMode === m.id ? "bg-indigo-600 text-white shadow-sm" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Text input mode */}
+            {inputMode === "text" && (
+              <textarea
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition-all bg-white resize-y min-h-[200px]"
+                placeholder="Paste your resume, cover letter, or other document content here..."
+                value={form.content}
+                onChange={(e) => set("content", e.target.value)}
+              />
+            )}
+
+            {/* File upload mode */}
+            {inputMode === "file" && (
+              <div>
+                <div
+                  onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={handleDrop}
+                  className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${dragging ? "border-indigo-400 bg-indigo-50" : "border-gray-200 hover:border-indigo-300 hover:bg-gray-50"}`}
+                >
+                  <div className="text-4xl mb-3">📁</div>
+                  <div className="text-sm font-medium text-gray-700 mb-1">Drag & drop your file here</div>
+                  <div className="text-xs text-gray-400 mb-4">Supports PDF, DOC, DOCX, TXT, MD and more</div>
+                  <label className="inline-flex items-center gap-2 cursor-pointer bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
+                    <Icon path={Icons.upload} size={14} /> Browse Files
+                    <input type="file" accept=".pdf,.doc,.docx,.txt,.md,.rtf,.odt" onChange={(e) => handleFile(e.target.files[0])} className="hidden" />
+                  </label>
+                </div>
+
+                {/* Uploaded file preview */}
+                {form.fileName && (
+                  <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3">
+                    <div className="text-2xl">
+                      {form.fileName.endsWith(".pdf") ? "📄" : form.fileName.endsWith(".doc") || form.fileName.endsWith(".docx") ? "📝" : "📃"}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium text-gray-800 truncate">{form.fileName}</div>
+                      <div className="text-xs text-green-600">✅ File uploaded successfully</div>
+                    </div>
+                    <div className="flex gap-2">
+                      {form.fileData && (
+                        <Btn size="sm" variant="secondary" type="button" onClick={downloadFile}>
+                          <Icon path={Icons.download} size={13} /> Download
+                        </Btn>
+                      )}
+                      <Btn size="sm" variant="ghost" type="button" onClick={() => { set("fileName", ""); set("fileData", ""); set("content", ""); }}
+                        className="text-red-400 hover:text-red-600 hover:bg-red-50">
+                        <Icon path={Icons.trash} size={13} />
+                      </Btn>
+                    </div>
+                  </div>
+                )}
+
+                {/* Also allow text alongside file */}
+                <div className="mt-3">
+                  <label className="text-xs font-medium text-gray-600 mb-1 block">Additional notes or extracted text (optional)</label>
+                  <textarea
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-white resize-y min-h-[100px]"
+                    placeholder="Optionally paste the text content of the file for searching and copying..."
+                    value={form.content}
+                    onChange={(e) => set("content", e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <Textarea label="Notes" value={form.notes} onChange={(e) => set("notes", e.target.value)} placeholder="What's different about this version, tailored for which roles..." />
+
+          <div className="flex gap-3 pt-2">
+            <Btn type="submit" variant="primary"><Icon path={Icons.check} size={14} /> {initial ? "Save Changes" : "Add Document"}</Btn>
+            <Btn type="button" variant="secondary" onClick={onClose}>Cancel</Btn>
+          </div>
+        </form>
+      );
+    }
+
+    function DocCard({ doc, onEdit, onDelete, onDuplicate }) {
+      const [expanded, setExpanded] = useState(false);
+      const [copied, setCopied] = useState(false);
+      const typeColors = { Resume: "from-blue-100 to-indigo-100 text-indigo-700", CV: "from-purple-100 to-violet-100 text-violet-700", "Cover Letter": "from-teal-100 to-green-100 text-teal-700", Portfolio: "from-orange-100 to-amber-100 text-amber-700", "Reference List": "from-pink-100 to-rose-100 text-rose-700", Other: "from-gray-100 to-gray-200 text-gray-600" };
+      const typeEmojis = { Resume: "📄", CV: "📋", "Cover Letter": "✉️", Portfolio: "🎨", "Reference List": "📎", Other: "📁" };
+      const copyContent = () => { navigator.clipboard.writeText(doc.content || ""); setCopied(true); setTimeout(() => setCopied(false), 2000); };
+      return (
+        <Card className="p-4 hover:shadow-md transition-shadow">
+          <div className="flex items-start gap-3">
+            <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${typeColors[doc.type] || typeColors.Other} flex items-center justify-center font-bold text-xs flex-shrink-0`}>
+              {typeEmojis[doc.type] || "📁"}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-gray-800 text-sm">{doc.title}</span>
+                {doc.isDefault && <span className="text-xs bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full font-medium">Default</span>}
+              </div>
+              <div className="text-xs text-gray-500 mt-0.5">{doc.type} · {doc.version}</div>
+              {doc.targetRole && <div className="text-xs text-gray-500 mt-1">🎯 {doc.targetRole}</div>}
+              {doc.tags && (
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {doc.tags.split(",").map((t) => t.trim()).filter(Boolean).map((t) => (
+                    <span key={t} className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">#{t}</span>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-center gap-2 mt-3 flex-wrap">
+                <Btn size="sm" variant="ghost" onClick={copyContent}><Icon path={copied ? Icons.check : Icons.copy} size={13} />{copied ? "Copied!" : "Copy"}</Btn>
+                <Btn size="sm" variant="ghost" onClick={() => setExpanded((e) => !e)}>{expanded ? "Hide ▲" : "Preview ▼"}</Btn>
+                <Btn size="sm" variant="ghost" onClick={() => onDuplicate(doc)}><Icon path={Icons.copy} size={13} /> Duplicate</Btn>
+                <div className="ml-auto flex gap-1">
+                  <Btn size="sm" variant="ghost" onClick={() => onEdit(doc)}><Icon path={Icons.edit} size={14} /></Btn>
+                  <Btn size="sm" variant="ghost" onClick={() => onDelete(doc.id)} className="text-red-400 hover:text-red-600 hover:bg-red-50"><Icon path={Icons.trash} size={14} /></Btn>
+                </div>
+              </div>
+                            <div className="flex items-center gap-2 mt-3 flex-wrap">
+                <Btn size="sm" variant="ghost" onClick={copyContent}><Icon path={copied ? Icons.check : Icons.copy} size={13} />{copied ? "Copied!" : "Copy"}</Btn>
+                <Btn size="sm" variant="ghost" onClick={() => setExpanded((e) => !e)}>{expanded ? "Hide ▲" : "Preview ▼"}</Btn>
+                <Btn size="sm" variant="ghost" onClick={() => onDuplicate(doc)}><Icon path={Icons.copy} size={13} /> Duplicate</Btn>
+
+                {/* ← ADD THIS RIGHT HERE */}
+                {doc.fileData && (
+                  <Btn size="sm" variant="ghost" onClick={() => {
+                    const a = document.createElement("a");
+                    a.href = doc.fileData;
+                    a.download = doc.fileName || "document";
+                    a.click();
+                  }}>
+                    <Icon path={Icons.download} size={13} /> Download File
+                  </Btn>
+                )}
+                {/* ← END OF ADDITION */}
+
+                <div className="ml-auto flex gap-1">
+                  <Btn size="sm" variant="ghost" onClick={() => onEdit(doc)}><Icon path={Icons.edit} size={14} /></Btn>
+                  <Btn size="sm" variant="ghost" onClick={() => onDelete(doc.id)} className="text-red-400 hover:text-red-600 hover:bg-red-50"><Icon path={Icons.trash} size={14} /></Btn>
+                </div>
+              </div>
+              {expanded && (
+                <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
+                  {doc.content && <div><div className="text-xs font-medium text-gray-500 mb-1">Content Preview</div><pre className="text-xs text-gray-600 bg-gray-50 rounded-lg p-3 leading-relaxed whitespace-pre-wrap overflow-auto max-h-64 font-sans">{doc.content}</pre></div>}
+                  {doc.notes && <div><div className="text-xs font-medium text-gray-500 mb-1">Notes</div><p className="text-xs text-gray-600 bg-yellow-50 rounded-lg p-3 leading-relaxed whitespace-pre-wrap">{doc.notes}</p></div>}
+                  <div className="text-xs text-gray-400">Added {fmtDate(doc.createdAt)} · Updated {fmtDate(doc.updatedAt || doc.createdAt)}</div>
+                </div>
+              )}
+            </div>
+          </div>
+        </Card>
+      );
+    }
+
+    function DocsTab({ docs, setDocs }) {
+      const [showForm, setShowForm] = useState(false);
+      const [editing, setEditing] = useState(null);
+      const [search, setSearch] = useState("");
+      const [filterType, setFilterType] = useState("All");
+
+      const addDoc = (form) => { setDocs((prev) => [...prev, { ...form, id: uid(), createdAt: now(), updatedAt: now() }]); setShowForm(false); };
+      const updateDoc = (form) => { setDocs((prev) => prev.map((d) => d.id === editing.id ? { ...d, ...form, updatedAt: now() } : d)); setEditing(null); };
+      const deleteDoc = (id) => { if (window.confirm("Delete this document?")) setDocs((prev) => prev.filter((d) => d.id !== id)); };
+      const duplicateDoc = (doc) => { setDocs((prev) => [...prev, { ...doc, id: uid(), createdAt: now(), updatedAt: now(), title: `${doc.title} (Copy)`, isDefault: false, version: `${doc.version}-copy` }]); };
+
+      const filtered = docs
+        .filter((d) => { const q = search.toLowerCase(); return !q || d.title?.toLowerCase().includes(q) || d.tags?.toLowerCase().includes(q) || d.targetRole?.toLowerCase().includes(q) || d.type?.toLowerCase().includes(q); })
+        .filter((d) => filterType === "All" || d.type === filterType);
+
+      const grouped = DOC_TYPES.reduce((acc, type) => { const group = filtered.filter((d) => d.type === type); if (group.length > 0) acc[type] = group; return acc; }, {});
+      const emojis = { Resume: "📄", CV: "📋", "Cover Letter": "✉️", Portfolio: "🎨", "Reference List": "📎", Other: "📁" };
+
+      return (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div><h2 className="text-xl font-bold text-gray-800">Documents</h2><p className="text-sm text-gray-500">{filtered.length} of {docs.length} documents</p></div>
+            <Btn onClick={() => setShowForm(true)} variant="primary"><Icon path={Icons.plus} size={14} /> Add Document</Btn>
+          </div>
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+            {DOC_TYPES.map((type) => {
+              const count = docs.filter((d) => d.type === type).length;
+              return (
+                <button key={type} onClick={() => setFilterType(filterType === type ? "All" : type)}
+                  className={`rounded-xl p-3 text-center transition-all ${filterType === type ? "bg-indigo-600 text-white shadow-md" : "bg-white border border-gray-100 hover:border-indigo-200 hover:shadow-sm"}`}>
+                  <div className="text-lg mb-1">{emojis[type]}</div>
+                  <div className={`text-lg font-bold ${filterType === type ? "text-white" : "text-gray-800"}`}>{count}</div>
+                  <div className={`text-xs truncate ${filterType === type ? "text-indigo-200" : "text-gray-400"}`}>{type}</div>
+                </button>
+              );
+            })}
+          </div>
+          <Card className="p-4">
+            <div className="relative">
+              <input className="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" placeholder="Search documents..." value={search} onChange={(e) => setSearch(e.target.value)} />
+              <span className="absolute left-3 top-2.5 text-gray-400"><Icon path={Icons.search} size={14} /></span>
+            </div>
+          </Card>
+          {Object.keys(grouped).length === 0 ? (
+            <Card><EmptyState icon={Icons.docs} title="No documents found" desc="Add resumes, cover letters and other documents" action={<Btn onClick={() => setShowForm(true)} variant="primary"><Icon path={Icons.plus} size={14} /> Add Document</Btn>} /></Card>
+          ) : (
+            Object.entries(grouped).map(([type, typeDocs]) => (
+              <div key={type}>
+                <div className="flex items-center gap-2 mb-3">
+                  <h3 className="text-sm font-semibold text-gray-600">{type}s</h3>
+                  <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">{typeDocs.length}</span>
+                </div>
+                <div className="space-y-3">
+                  {typeDocs.map((d) => <DocCard key={d.id} doc={d} onEdit={setEditing} onDelete={deleteDoc} onDuplicate={duplicateDoc} />)}
+                </div>
+              </div>
+            ))
+          )}
+          <Modal open={showForm} onClose={() => setShowForm(false)} title="Add New Document" width="max-w-3xl"><DocForm onSave={addDoc} onClose={() => setShowForm(false)} /></Modal>
+          <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit Document" width="max-w-3xl">{editing && <DocForm initial={editing} onSave={updateDoc} onClose={() => setEditing(null)} />}</Modal>
+        </div>
+      );
+    }
+
+    function TemplateCard({ label, text }) {
+      const [copied, setCopied] = useState(false);
+      const [expanded, setExpanded] = useState(false);
+      const copy = () => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); };
+      return (
+        <div className="border border-gray-100 rounded-xl overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 bg-gray-50">
+            <span className="text-sm font-medium text-gray-700">{label}</span>
+            <div className="flex gap-2">
+              <Btn size="sm" variant="ghost" onClick={() => setExpanded((e) => !e)}>{expanded ? "Hide" : "Preview"}</Btn>
+              <Btn size="sm" variant={copied ? "success" : "secondary"} onClick={copy}><Icon path={copied ? Icons.check : Icons.copy} size={13} />{copied ? "Copied!" : "Copy"}</Btn>
+            </div>
+          </div>
+          {expanded && <pre className="text-xs text-gray-600 p-4 leading-relaxed whitespace-pre-wrap font-sans bg-white max-h-48 overflow-y-auto">{text}</pre>}
+        </div>
+      );
+    }
+
+    function SearchTab({ jobs, setJobs, contacts, setContacts }) {
+      const [jobQuery, setJobQuery] = useState("");
+      const [contactQuery, setContactQuery] = useState("");
+      const [activeSearchTab, setActiveSearchTab] = useState("jobs");
+      const [savedSearches, setSavedSearches] = useLocalStorage("savedSearches", []);
+      const [searchHistory, setSearchHistory] = useLocalStorage("searchHistory", []);
+      const [quickAddJob, setQuickAddJob] = useState(null);
+      const [quickAddContact, setQuickAddContact] = useState(null);
+
+      const openJobSearch = (board) => {
+        if (!jobQuery.trim()) return;
+        window.open(board.url + encodeURIComponent(jobQuery), "_blank");
+        setSearchHistory((prev) => [{ id: uid(), query: jobQuery, type: "job", board: board.name, date: now() }, ...prev.slice(0, 49)]);
+      };
+      const openContactSearch = (source) => {
+        if (!contactQuery.trim()) return;
+        window.open(source.url + encodeURIComponent(contactQuery), "_blank");
+        setSearchHistory((prev) => [{ id: uid(), query: contactQuery, type: "contact", source: source.name, date: now() }, ...prev.slice(0, 49)]);
+      };
+      const saveSearch = (type) => {
+        const query = type === "job" ? jobQuery : contactQuery;
+        if (!query.trim()) return;
+        setSavedSearches((prev) => [...prev, { id: uid(), query, type, date: now() }]);
+      };
+
+      const outreachTemplates = [
+        { label: "Cold LinkedIn Message", text: "Hi [Name],\n\nI came across your profile and noticed you work at [Company]. I'm a [Your Role] with experience in [Skill 1] and [Skill 2], and I'm genuinely interested in opportunities at [Company].\n\nWould you be open to a quick 15-minute chat?\n\nBest,\n[Your Name]" },
+        { label: "Referral Request", text: "Hi [Name],\n\nHope you're doing well! I saw that [Company] is hiring for a [Role] position and I'd love to apply. Would you be willing to refer me or share any insights about the team?\n\nI've attached my resume for reference.\n\nThanks so much,\n[Your Name]" },
+        { label: "Follow-up After Interview", text: "Hi [Interviewer Name],\n\nThank you for speaking with me about the [Role] position at [Company]. I really enjoyed our conversation, especially [specific topic].\n\nI'm very excited about this opportunity!\n\nBest regards,\n[Your Name]" },
+        { label: "Networking Coffee Chat", text: "Hi [Name],\n\nI'm [Your Name], a [Your Role] with a background in [Industry/Skill]. I've been following your work at [Company] and would love to hear your perspective on the industry.\n\nWould you be open to a 20-minute virtual coffee chat?\n\nThank you!\n[Your Name]" },
+      ];
+
+      return (
+        <div className="space-y-6">
+          <div><h2 className="text-xl font-bold text-gray-800">Search & Discovery</h2><p className="text-sm text-gray-500">Search job boards and find contacts across the web</p></div>
+          <div className="flex gap-2 border-b border-gray-200">
+            {[{ id: "jobs", label: "🔍 Job Search" }, { id: "contacts", label: "👥 Find Contacts" }, { id: "saved", label: "⭐ Saved" }, { id: "history", label: "🕐 History" }].map((t) => (
+              <button key={t.id} onClick={() => setActiveSearchTab(t.id)}
+                className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${activeSearchTab === t.id ? "border-indigo-600 text-indigo-600" : "border-transparent text-gray-500 hover:text-gray-700"}`}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {activeSearchTab === "jobs" && (
+            <div className="space-y-5">
+              <Card className="p-5">
+                <h3 className="font-semibold text-gray-700 mb-3">Search Job Boards</h3>
+                <div className="flex gap-3 mb-4 flex-wrap">
+                  <div className="flex-1 min-w-0 relative">
+                    <input className="w-full border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" placeholder='e.g. "React Developer Remote"' value={jobQuery} onChange={(e) => setJobQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && jobQuery && openJobSearch(JOB_BOARDS[0])} />
+                    <span className="absolute left-3 top-3.5 text-gray-400"><Icon path={Icons.search} size={16} /></span>
+                  </div>
+                  <Btn variant="secondary" onClick={() => saveSearch("job")} disabled={!jobQuery.trim()}><Icon path={Icons.star} size={14} /> Save</Btn>
+                  <Btn variant="primary" onClick={() => setQuickAddJob({ title: jobQuery, status: "Wishlist" })} disabled={!jobQuery.trim()}><Icon path={Icons.plus} size={14} /> Quick Add</Btn>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {JOB_BOARDS.map((board) => (
+                    <button key={board.name} onClick={() => openJobSearch(board)} disabled={!jobQuery.trim()}
+                      className={`${board.color} text-white rounded-xl py-3 px-4 text-sm font-medium transition-all hover:opacity-90 hover:shadow-md disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2`}>
+                      <Icon path={Icons.external} size={13} />{board.name}
+                    </button>
+                  ))}
+                </div>
+              </Card>
+              <Card className="p-5">
+                <h3 className="font-semibold text-gray-700 mb-3">💡 Job Search Tips</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  {[
+                    { tip: "Use quotes for exact phrases", ex: '"full stack developer"' },
+                    { tip: "Add location for local roles", ex: '"Python Engineer" Austin TX' },
+                    { tip: "Use OR for multiple roles", ex: "Frontend OR React Developer" },
+                    { tip: "Exclude keywords with minus", ex: '"Software Engineer" -junior' },
+                  ].map(({ tip, ex }) => (
+                    <div key={tip} className="bg-gray-50 rounded-lg p-3">
+                      <div className="font-medium text-gray-700 mb-1">{tip}</div>
+                      <div className="font-mono text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">{ex}</div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+              <Modal open={!!quickAddJob} onClose={() => setQuickAddJob(null)} title="Quick Add Job">
+                {quickAddJob && <JobForm initial={quickAddJob} onSave={(form) => { setJobs((prev) => [...prev, { ...form, id: uid(), createdAt: now() }]); setQuickAddJob(null); }} onClose={() => setQuickAddJob(null)} docs={[]} />}
+              </Modal>
+            </div>
+          )}
+
+          {activeSearchTab === "contacts" && (
+            <div className="space-y-5">
+              <Card className="p-5">
+                <h3 className="font-semibold text-gray-700 mb-3">Find People & Contacts</h3>
+                <div className="flex gap-3 mb-4 flex-wrap">
+                  <div className="flex-1 min-w-0 relative">
+                    <input className="w-full border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" placeholder='e.g. "Jane Smith Google"' value={contactQuery} onChange={(e) => setContactQuery(e.target.value)} />
+                    <span className="absolute left-3 top-3.5 text-gray-400"><Icon path={Icons.search} size={16} /></span>
+                  </div>
+                  <Btn variant="secondary" onClick={() => saveSearch("contact")} disabled={!contactQuery.trim()}><Icon path={Icons.star} size={14} /> Save</Btn>
+                  <Btn variant="primary" onClick={() => setQuickAddContact({ name: contactQuery })} disabled={!contactQuery.trim()}><Icon path={Icons.plus} size={14} /> Quick Add</Btn>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {CONTACT_SOURCES.map((src) => (
+                    <button key={src.name} onClick={() => openContactSearch(src)} disabled={!contactQuery.trim()}
+                      className={`${src.color} text-white rounded-xl py-3 px-4 text-sm font-medium transition-all hover:opacity-90 hover:shadow-md disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2`}>
+                      <Icon path={Icons.external} size={13} />{src.name}
+                    </button>
+                  ))}
+                </div>
+              </Card>
+              <Card className="p-5">
+                <h3 className="font-semibold text-gray-700 mb-3">✉️ Outreach Templates</h3>
+                <div className="space-y-3">
+                  {outreachTemplates.map(({ label, text }) => <TemplateCard key={label} label={label} text={text} />)}
+                </div>
+              </Card>
+              <Modal open={!!quickAddContact} onClose={() => setQuickAddContact(null)} title="Quick Add Contact">
+                {quickAddContact && <ContactForm initial={quickAddContact} onSave={(form) => { setContacts((prev) => [...prev, { ...form, id: uid(), createdAt: now() }]); setQuickAddContact(null); }} onClose={() => setQuickAddContact(null)} />}
+              </Modal>
+            </div>
+          )}
+
+          {activeSearchTab === "saved" && (
+            <div className="space-y-4">
+              <h3 className="font-semibold text-gray-700">Saved Searches ({savedSearches.length})</h3>
+              {savedSearches.length === 0 ? (
+                <Card><EmptyState icon={Icons.star} title="No saved searches" desc="Save your frequent searches for quick access" /></Card>
+              ) : (
+                <div className="space-y-2">
+                  {savedSearches.map((s) => (
+                    <Card key={s.id} className="p-4 flex items-center gap-3">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold ${s.type === "job" ? "bg-indigo-500" : "bg-purple-500"}`}>{s.type === "job" ? "💼" : "👤"}</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium text-gray-800 truncate">"{s.query}"</div>
+                        <div className="text-xs text-gray-400">{s.type === "job" ? "Job search" : "Contact search"} · {fmtDate(s.date)}</div>
+                      </div>
+                      <div className="flex gap-2 flex-shrink-0">
+                        {(s.type === "job" ? JOB_BOARDS.slice(0, 2) : CONTACT_SOURCES.slice(0, 2)).map((b) => (
+                          <button key={b.name} onClick={() => window.open(b.url + encodeURIComponent(s.query), "_blank")}
+                            className={`${b.color} text-white text-xs px-2.5 py-1 rounded-lg hover:opacity-90`}>{b.name}</button>
+                        ))}
+                        <Btn size="sm" variant="ghost" onClick={() => setSavedSearches((prev) => prev.filter((x) => x.id !== s.id))} className="text-red-400 hover:text-red-600 hover:bg-red-50"><Icon path={Icons.trash} size={13} /></Btn>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeSearchTab === "history" && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-gray-700">Search History ({searchHistory.length})</h3>
+                {searchHistory.length > 0 && <Btn size="sm" variant="danger" onClick={() => { if (window.confirm("Clear all history?")) setSearchHistory([]); }}><Icon path={Icons.trash} size={13} /> Clear All</Btn>}
+              </div>
+              {searchHistory.length === 0 ? (
+                <Card><EmptyState icon={Icons.refresh} title="No search history" desc="Your recent searches will appear here" /></Card>
+              ) : (
+                <div className="space-y-2">
+                  {searchHistory.map((h) => (
+                    <Card key={h.id} className="p-3 flex items-center gap-3">
+                      <div className="text-gray-400"><Icon path={Icons.search} size={14} /></div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm text-gray-700 truncate">"{h.query}"</div>
+                        <div className="text-xs text-gray-400">{h.type === "job" ? `Job search on ${h.board}` : `Contact search on ${h.source}`} · {fmtDate(h.date)}</div>
+                      </div>
+                      <div className="flex gap-2 flex-shrink-0">
+                        <Btn size="sm" variant="ghost" onClick={() => { if (h.type === "job") { setJobQuery(h.query); setActiveSearchTab("jobs"); } else { setContactQuery(h.query); setActiveSearchTab("contacts"); } }}><Icon path={Icons.refresh} size={13} /> Reuse</Btn>
+                        <Btn size="sm" variant="ghost" onClick={() => setSearchHistory((prev) => prev.filter((x) => x.id !== h.id))} className="text-red-400 hover:text-red-600 hover:bg-red-50"><Icon path={Icons.trash} size={13} /></Btn>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function NotesTab() {
+      const [notes, setNotes] = useLocalStorage("generalNotes", "");
+      const [saved, setSaved] = useState(false);
+      const save = () => { setSaved(true); setTimeout(() => setSaved(false), 2000); };
+      return (
+        <div className="space-y-4">
+          <div><h2 className="text-xl font-bold text-gray-800">General Notes</h2><p className="text-sm text-gray-500">Scratch pad for interview prep, research, ideas, goals</p></div>
+          <Card className="p-5">
+            <textarea
+              className="w-full h-96 border border-gray-200 rounded-xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-none font-mono leading-relaxed"
+              placeholder={"Use this as a scratch pad...\n\n## Interview Prep\n- STAR method examples\n\n## Goals\n- Apply to X jobs per week\n\n## Ideas\n- Skills to improve"}
+              value={notes}
+              onChange={(e) => { setNotes(e.target.value); setSaved(false); }}
+            />
+            <div className="flex items-center justify-between mt-3">
+              <span className="text-xs text-gray-400">{notes.length} characters · Auto-saved to browser storage</span>
+              <Btn variant={saved ? "success" : "primary"} onClick={save}><Icon path={saved ? Icons.check : Icons.download} size={14} />{saved ? "Saved!" : "Mark Saved"}</Btn>
+            </div>
+          </Card>
+        </div>
+      );
+    }
+
+    function SettingsTab({ jobs, contacts, docs, setJobs, setContacts, setDocs }) {
+      const [imported, setImported] = useState(false);
+      const [importError, setImportError] = useState("");
+
+      const exportData = () => {
+        const data = { jobs, contacts, docs, exportedAt: new Date().toISOString(), version: "1.0" };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `job-search-backup-${now()}.json`; a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      const exportCSV = (type) => {
+        let csv = "";
+        if (type === "jobs") {
+          const headers = ["Title","Company","Location","Status","Priority","Salary","Job Type","Remote","Applied Date","Follow-up Date","URL","Contact Name","Contact Email","Tags","Notes","Created"];
+          csv = [headers.join(","), ...jobs.map((j) => [j.title, j.company, j.location, j.status, j.priority, j.salary, j.jobType, j.remote ? "Yes" : "No", j.appliedDate, j.followUpDate, j.url, j.contactName, j.contactEmail, j.tags, `"${(j.notes || "").replace(/"/g, '""')}"`, j.createdAt].map((v) => `"${(v || "").toString().replace(/"/g, '""')}"`).join(","))].join("\n");
+        } else if (type === "contacts") {
+          const headers = ["Name","Title","Company","Email","Phone","LinkedIn","Tag","Location","Source","Last Contacted","Next Follow-up","Notes","Created"];
+          csv = [headers.join(","), ...contacts.map((c) => [c.name, c.title, c.company, c.email, c.phone, c.linkedin, c.tag, c.location, c.source, c.lastContacted, c.nextFollowUp, `"${(c.notes || "").replace(/"/g, '""')}"`, c.createdAt].map((v) => `"${(v || "").toString().replace(/"/g, '""')}"`).join(","))].join("\n");
+        }
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `${type}-${now()}.csv`; a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      const importData = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        setImportError("");
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (data.jobs) setJobs(data.jobs);
+            if (data.contacts) setContacts(data.contacts);
+            if (data.docs) setDocs(data.docs);
+            setImported(true);
+            setTimeout(() => setImported(false), 3000);
+          } catch {
+            setImportError("Invalid file format. Please use a previously exported JSON backup.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      };
+
+      const clearAll = () => {
+        if (window.confirm("This will delete ALL your data permanently. Are you sure?")) {
+          if (window.confirm("This cannot be undone. Really clear everything?")) {
+            setJobs([]); setContacts([]); setDocs([]);
+          }
+        }
+      };
+
+      return (
+        <div className="space-y-6 max-w-2xl">
+          <div><h2 className="text-xl font-bold text-gray-800">Settings & Data</h2><p className="text-sm text-gray-500">Manage your data, exports, and backups</p></div>
+          <Card className="p-5">
+            <h3 className="font-semibold text-gray-700 mb-4">Data Summary</h3>
+            <div className="grid grid-cols-3 gap-4 text-center">
+              {[{ label: "Jobs", value: jobs.length, color: "text-indigo-600" }, { label: "Contacts", value: contacts.length, color: "text-purple-600" }, { label: "Documents", value: docs.length, color: "text-blue-600" }].map(({ label, value, color }) => (
+                <div key={label} className="bg-gray-50 rounded-xl p-4">
+                  <div className={`text-3xl font-bold ${color}`}>{value}</div>
+                  <div className="text-sm text-gray-500 mt-1">{label}</div>
+                </div>
+              ))}
+            </div>
+          </Card>
+          <Card className="p-5">
+            <h3 className="font-semibold text-gray-700 mb-1">Export Data</h3>
+            <p className="text-xs text-gray-400 mb-4">Download your data as JSON backup or CSV for spreadsheets</p>
+            <div className="flex flex-wrap gap-3">
+              <Btn variant="primary" onClick={exportData}><Icon path={Icons.download} size={14} /> Export Full Backup (JSON)</Btn>
+              <Btn variant="secondary" onClick={() => exportCSV("jobs")}><Icon path={Icons.download} size={14} /> Export Jobs (CSV)</Btn>
+              <Btn variant="secondary" onClick={() => exportCSV("contacts")}><Icon path={Icons.download} size={14} /> Export Contacts (CSV)</Btn>
+            </div>
+          </Card>
+          <Card className="p-5">
+            <h3 className="font-semibold text-gray-700 mb-1">Import Data</h3>
+            <p className="text-xs text-gray-400 mb-4">Restore from a previously exported JSON backup file</p>
+            {imported && <div className="mb-3 p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700 flex items-center gap-2"><Icon path={Icons.check} size={14} /> Data imported successfully!</div>}
+            {importError && <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600 flex items-center gap-2"><Icon path={Icons.close} size={14} /> {importError}</div>}
+            <label className="inline-flex items-center gap-2 cursor-pointer bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
+              <Icon path={Icons.upload} size={14} /> Import JSON Backup
+              <input type="file" accept=".json" onChange={importData} className="hidden" />
+            </label>
+          </Card>
+          <Card className="p-5 border-red-100">
+            <h3 className="font-semibold text-red-600 mb-1">Danger Zone</h3>
+            <p className="text-xs text-gray-400 mb-4">Irreversible actions — proceed with caution</p>
+            <Btn variant="danger" onClick={clearAll}><Icon path={Icons.trash} size={14} /> Clear All Data</Btn>
+          </Card>
+          <Card className="p-5">
+            <h3 className="font-semibold text-gray-700 mb-2">About This App</h3>
+            <div className="space-y-1 text-xs text-gray-500">
+              <p>📦 All data is stored locally in your browser via localStorage</p>
+              <p>🔒 No data is ever sent to any server — completely private</p>
+              <p>💾 Export your data regularly as a backup</p>
+              <p>🌐 Works best in Chrome, Firefox, Edge, or Safari</p>
+            </div>
+          </Card>
+        </div>
+      );
+    }
+
+    function App() {
+      const [jobs, setJobs] = useLocalStorage("jobs", []);
+      const [contacts, setContacts] = useLocalStorage("contacts", []);
+      const [docs, setDocs] = useLocalStorage("docs", []);
+      const [activeTab, setActiveTab] = useState("dashboard");
+      const [sidebarOpen, setSidebarOpen] = useState(false);
+
+      const tabs = [
+        { id: "dashboard", label: "Dashboard", icon: Icons.dashboard },
+        { id: "jobs", label: "Jobs", icon: Icons.jobs, count: jobs.length },
+        { id: "contacts", label: "Contacts", icon: Icons.contacts, count: contacts.length },
+        { id: "docs", label: "Documents", icon: Icons.docs, count: docs.length },
+        { id: "search", label: "Search", icon: Icons.search },
+        { id: "notes", label: "Notes", icon: Icons.notes },
+        { id: "settings", label: "Settings", icon: Icons.tag },
+      ];
+
+      const alertCount = [
+        ...jobs.filter((j) => j.followUpDate && new Date(j.followUpDate) <= new Date(Date.now() + 86400000 * 2)),
+        ...contacts.filter((c) => c.nextFollowUp && new Date(c.nextFollowUp) <= new Date(Date.now() + 86400000 * 2)),
+      ].length;
+
+      return (
+        <div className="min-h-screen bg-gray-50 flex">
+          {sidebarOpen && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setSidebarOpen(false)} />}
+          <aside className={`fixed top-0 left-0 h-full w-64 bg-white border-r border-gray-100 shadow-xl z-50 flex flex-col transition-transform duration-300 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 lg:shadow-none lg:static lg:z-auto`}>
+            <div className="p-5 border-b border-gray-100">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                  <Icon path={Icons.briefcase} size={18} color="white" />
+                </div>
+                <div>
+                  <div className="font-bold text-gray-800 text-sm">JobTracker</div>
+                  <div className="text-xs text-gray-400">Your Search HQ</div>
+                </div>
+                <button className="ml-auto lg:hidden p-1 rounded hover:bg-gray-100" onClick={() => setSidebarOpen(false)}>
+                  <Icon path={Icons.close} size={16} />
+                </button>
+              </div>
+            </div>
+            <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+              {tabs.map((item) => (
+                <button key={item.id} onClick={() => { setActiveTab(item.id); setSidebarOpen(false); }}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${activeTab === item.id ? "bg-indigo-600 text-white shadow-md shadow-indigo-200" : "text-gray-600 hover:bg-gray-100 hover:text-gray-800"}`}>
+                  <Icon path={item.icon} size={17} color={activeTab === item.id ? "white" : "currentColor"} />
+                  <span className="flex-1 text-left">{item.label}</span>
+                  {item.count != null && item.count > 0 && (
+                    <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${activeTab === item.id ? "bg-white/20 text-white" : "bg-gray-100 text-gray-500"}`}>{item.count}</span>
+                  )}
+                </button>
+              ))}
+            </nav>
+            <div className="p-4 border-t border-gray-100">
+              <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-3 space-y-2">
+                <div className="text-xs font-semibold text-gray-500 mb-2">Quick Stats</div>
+                {[
+                  { label: "Interviewing", value: jobs.filter((j) => j.status === "Interviewing").length, color: "text-amber-600" },
+                  { label: "Offers", value: jobs.filter((j) => j.status === "Offer" || j.status === "Accepted").length, color: "text-green-600" },
+                  { label: "Due Follow-ups", value: alertCount, color: alertCount > 0 ? "text-red-500" : "text-gray-400" },
+                ].map(({ label, value, color }) => (
+                  <div key={label} className="flex items-center justify-between text-xs">
+                    <span className="text-gray-500">{label}</span>
+                    <span className={`font-bold ${color}`}>{value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </aside>
+
+          <div className="flex-1 flex flex-col min-w-0">
+            <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-gray-100 px-4 sm:px-6 py-3 flex items-center gap-3">
+              <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-gray-100 text-gray-600">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+              </button>
+              <div className="flex items-center gap-2 text-sm">
+                <span className="text-gray-400">JobTracker</span>
+                <span className="text-gray-300">/</span>
+                <span className="font-semibold text-gray-700 capitalize">{activeTab}</span>
+              </div>
+              <div className="ml-auto flex items-center gap-2">
+                {alertCount > 0 && (
+                  <button onClick={() => setActiveTab("dashboard")} className="relative p-2 rounded-lg hover:bg-amber-50 text-amber-500 transition-colors">
+                    <Icon path={Icons.bell} size={18} />
+                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">{alertCount}</span>
+                  </button>
+                )}
+                <button onClick={() => setActiveTab("search")} className="hidden sm:flex items-center gap-2 text-sm text-gray-500 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors">
+                  <Icon path={Icons.search} size={14} /><span>Search jobs...</span>
+                </button>
+                <Btn size="sm" variant="primary" onClick={() => setActiveTab("jobs")}><Icon path={Icons.plus} size={13} /> Add Job</Btn>
+              </div>
+            </header>
+
+            <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
+              {activeTab === "dashboard" && <Dashboard jobs={jobs} contacts={contacts} docs={docs} setActiveTab={setActiveTab} />}
+              {activeTab === "jobs" && <JobsTab jobs={jobs} setJobs={setJobs} docs={docs} />}
+              {activeTab === "contacts" && <ContactsTab contacts={contacts} setContacts={setContacts} />}
+              {activeTab === "docs" && <DocsTab docs={docs} setDocs={setDocs} />}
+              {activeTab === "search" && <SearchTab jobs={jobs} setJobs={setJobs} contacts={contacts} setContacts={setContacts} />}
+              {activeTab === "notes" && <NotesTab />}
+              {activeTab === "settings" && <SettingsTab jobs={jobs} contacts={contacts} docs={docs} setJobs={setJobs} setContacts={setContacts} setDocs={setDocs} />}
+                          </main>
+
+            <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 flex z-30 shadow-lg">
+              {tabs.slice(0, 5).map((t) => (
+                <button key={t.id} onClick={() => { setActiveTab(t.id); setSidebarOpen(false); }}
+                  className={`flex-1 flex flex-col items-center gap-0.5 py-2.5 text-xs transition-colors ${activeTab === t.id ? "text-indigo-600" : "text-gray-400 hover:text-gray-600"}`}>
+                  <Icon path={t.icon} size={18} color={activeTab === t.id ? "#4f46e5" : "currentColor"} />
+                  <span className="font-medium">{t.label}</span>
+                </button>
+              ))}
+            </nav>
+            <div className="lg:hidden h-16" />
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
